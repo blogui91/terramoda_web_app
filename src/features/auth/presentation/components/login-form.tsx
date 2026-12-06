@@ -22,15 +22,15 @@ function messageFor(result: LoginActionResult | null): string | null {
     case "unavailable":
       return "El servicio no está disponible. Inténtalo de nuevo.";
     case "authenticated":
-      return `Sesión iniciada como ${result.role}.`;
+      return null;
     case "mfa-required":
-      return "Falta el código de verificación en dos pasos.";
+      return null;
     case "password-change-required":
       return "Debes cambiar tu contraseña temporal.";
   }
 }
 
-export function LoginForm() {
+export function LoginForm({ notice }: { notice: string | null }) {
   const [result, formAction, isPending] = useActionState(loginAction, null);
 
   const fieldErrors: FieldErrors =
@@ -96,6 +96,8 @@ export function LoginForm() {
           </p>
         )}
       </div>
+
+      {notice && <output className="block text-sm">{notice}</output>}
 
       {message && (
         <p role="alert" className="text-sm">

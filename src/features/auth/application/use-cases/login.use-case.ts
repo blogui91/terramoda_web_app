@@ -1,19 +1,26 @@
+import { startActivity } from "../../domain/session-activity";
 import type { LoginOutcome } from "../dto/login-outcome";
 import type { AuthGateway, LoginCredentials } from "../ports/auth-gateway";
+import type { DeviceStore } from "../ports/device-store";
 import type { SessionStore } from "../ports/session-store";
 
 export class LoginUseCase {
   constructor(
     private readonly gateway: AuthGateway,
     private readonly sessions: SessionStore,
+    private readonly devices: DeviceStore,
   ) {}
 
   async execute(credentials: LoginCredentials): Promise<LoginOutcome> {
-    const result = await this.gateway.login(credentials);
+    const deviceId = await this.devices.getOrCreateDeviceId();
+    const result = await this.gateway.login(credentials, deviceId);
 
     switch (result.kind) {
       case "authenticated":
-        await this.sessions.saveSession(result.session);
+        await this.sessions.saveSession(
+          result.session,
+          startActivity(new Date()),
+        );
         return {
           kind: "authenticated",
           role: result.session.role,

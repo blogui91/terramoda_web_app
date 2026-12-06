@@ -1,7 +1,7 @@
-import 'server-only';
+import "server-only";
 
-import { NextResponse } from 'next/server';
-import { z } from 'zod';
+import { NextResponse } from "next/server";
+import { z } from "zod";
 
 const configSchema = z.object({
   apiURL: z.string().url(),
@@ -16,7 +16,7 @@ const sessionSchema = z.object({
 
 export async function POST() {
   // Endpoint temporal para desarrollo local.
-  if (process.env.NODE_ENV !== 'development') {
+  if (process.env.NODE_ENV !== "development") {
     return new NextResponse(null, {
       status: 404,
     });
@@ -25,64 +25,52 @@ export async function POST() {
   const config = configSchema.safeParse({
     apiURL: process.env.NEXT_PUBLIC_INCODE_API_URL,
     apiKey: process.env.INCODE_API_KEY,
-    configurationId:
-      process.env.INCODE_CONFIGURATION_ID,
+    configurationId: process.env.INCODE_CONFIGURATION_ID,
   });
 
   if (!config.success) {
     return NextResponse.json(
       {
-        message: 'Missing Incode configuration',
+        message: "Missing Incode configuration",
       },
       {
         status: 500,
-      }
+      },
     );
   }
 
-  const {
-    apiURL,
-    apiKey,
-    configurationId,
-  } = config.data;
+  const { apiURL, apiKey, configurationId } = config.data;
 
   try {
-    const response = await fetch(
-      `${apiURL.replace(/\/$/, '')}/omni/start`,
-      {
-        method: 'POST',
+    const response = await fetch(`${apiURL.replace(/\/$/, "")}/omni/start`, {
+      method: "POST",
 
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey,
-          'api-version': '1.0',
-        },
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "api-version": "1.0",
+      },
 
-        body: JSON.stringify({
-          configurationId,
-          language: 'es-MX',
-        }),
+      body: JSON.stringify({
+        configurationId,
+        language: "es-MX",
+      }),
 
-        cache: 'no-store',
+      cache: "no-store",
 
-        signal: AbortSignal.timeout(15000),
-      }
-    );
+      signal: AbortSignal.timeout(15000),
+    });
 
     if (!response.ok) {
-      console.error(
-        '[Incode] Session creation failed:',
-        response.status
-      );
+      console.error("[Incode] Session creation failed:", response.status);
 
       return NextResponse.json(
         {
-          message:
-            'Failed to create Incode session',
+          message: "Failed to create Incode session",
         },
         {
           status: 502,
-        }
+        },
       );
     }
 
@@ -91,47 +79,37 @@ export async function POST() {
     const session = sessionSchema.safeParse(data);
 
     if (!session.success) {
-      console.error(
-        '[Incode] Invalid session response'
-      );
+      console.error("[Incode] Invalid session response");
 
       return NextResponse.json(
         {
-          message:
-            'Invalid Incode session response',
+          message: "Invalid Incode session response",
         },
         {
           status: 502,
-        }
+        },
       );
     }
 
-    return NextResponse.json(
-      session.data,
-      {
-        headers: {
-          'Cache-Control': 'no-store',
-        },
-      }
-    );
+    return NextResponse.json(session.data, {
+      headers: {
+        "Cache-Control": "no-store",
+      },
+    });
   } catch (error) {
-    const isTimeout =
-      error instanceof Error &&
-      error.name === 'TimeoutError';
+    const isTimeout = error instanceof Error && error.name === "TimeoutError";
 
-    console.error(
-      '[Incode] Session request failed'
-    );
+    console.error("[Incode] Session request failed");
 
     return NextResponse.json(
       {
         message: isTimeout
-          ? 'Incode request timeout'
-          : 'Incode integration error',
+          ? "Incode request timeout"
+          : "Incode integration error",
       },
       {
         status: isTimeout ? 504 : 502,
-      }
+      },
     );
   }
 }

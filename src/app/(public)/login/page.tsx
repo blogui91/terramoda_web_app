@@ -1,4 +1,5 @@
-import { LoginForm } from "@terramoda/features/auth/presentation/components/login-form";
+import { LoginForm } from "@terramoda/features/auth/client";
+import { loginNoticeMessage } from "@terramoda/features/auth/server";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -6,6 +7,12 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default function LoginPage() {
-  return <LoginForm />;
+type LoginPageProps = {
+  searchParams: Promise<{ notice?: string | string[] }>;
+};
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const { notice } = await searchParams;
+
+  return <LoginForm notice={loginNoticeMessage(notice)} />;
 }

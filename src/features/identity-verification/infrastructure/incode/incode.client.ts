@@ -1,6 +1,6 @@
-import 'client-only';
+import "client-only";
 
-import { incodeConfig } from './incode.config';
+import { incodeConfig } from "./incode.config";
 
 let setupPromise: Promise<void> | null = null;
 
@@ -8,14 +8,10 @@ export function initializeIncode(): Promise<void> {
   if (!setupPromise) {
     setupPromise = (async () => {
       if (!incodeConfig.apiURL) {
-        throw new Error(
-          'Missing Incode API URL'
-        );
+        throw new Error("Missing Incode API URL");
       }
 
-      const { setup } = await import(
-        '@incodetech/core'
-      );
+      const { setup } = await import("@incodetech/core");
 
       await setup({
         apiURL: incodeConfig.apiURL,
@@ -30,18 +26,14 @@ export function initializeIncode(): Promise<void> {
   return setupPromise;
 }
 
-export async function activateIncodeSession(
-  token: string
-): Promise<void> {
+export async function activateIncodeSession(token: string): Promise<void> {
   if (!token.trim()) {
-    throw new Error('Invalid Incode session token');
+    throw new Error("Invalid Incode session token");
   }
 
   await initializeIncode();
 
-  const { initializeSession } = await import(
-    '@incodetech/core/session'
-  );
+  const { initializeSession } = await import("@incodetech/core/session");
 
   await initializeSession({ token });
 }

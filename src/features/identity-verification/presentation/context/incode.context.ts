@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import { createContext } from 'react';
+import { createContext } from "react";
 
 export type IncodeStatus =
-  | 'idle'
-  | 'initializing'
-  | 'ready'
-  | 'activating'
-  | 'active'
-  | 'error';
+  | "idle"
+  | "initializing"
+  | "ready"
+  | "activating"
+  | "active"
+  | "error";
 
 export interface IncodeContextValue {
   status: IncodeStatus;
@@ -19,10 +19,7 @@ export interface IncodeContextValue {
 
   initialize: () => Promise<void>;
 
-  activateSession: (
-    token: string
-  ) => Promise<void>;
+  activateSession: (token: string) => Promise<void>;
 }
 
-export const IncodeContext =
-  createContext<IncodeContextValue | null>(null);
+export const IncodeContext = createContext<IncodeContextValue | null>(null);

@@ -1,32 +1,27 @@
-import 'client-only';
+import "client-only";
 
-import { z } from 'zod';
+import { z } from "zod";
 
 const sessionResponseSchema = z.object({
   token: z.string().min(1),
   interviewId: z.string().min(1),
 });
 
-export type VerificationSession = z.infer<
-  typeof sessionResponseSchema
->;
+export type VerificationSession = z.infer<typeof sessionResponseSchema>;
 
 export async function createVerificationSession(
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<VerificationSession> {
-  const response = await fetch(
-    '/api/identity-verification/session',
-    {
-      method: 'POST',
-      cache: 'no-store',
-      credentials: 'same-origin',
-      signal,
-    }
-  );
+  const response = await fetch("/api/identity-verification/session", {
+    method: "POST",
+    cache: "no-store",
+    credentials: "same-origin",
+    signal,
+  });
 
   if (!response.ok) {
     throw new Error(
-      `Failed to create verification session: ${response.status}`
+      `Failed to create verification session: ${response.status}`,
     );
   }
 

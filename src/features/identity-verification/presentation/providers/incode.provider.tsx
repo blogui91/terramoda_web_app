@@ -1,42 +1,34 @@
-'use client';
+"use client";
 
 import {
-  useState,
-  useEffect,
-  useCallback,
-  useRef,
-  useMemo,
   type ReactNode,
-} from 'react';
-
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  activateIncodeSession,
+  initializeIncode,
+} from "../../infrastructure/incode/incode.client";
 import {
   IncodeContext,
-  type IncodeStatus,
   type IncodeContextValue,
-} from '../context/incode.context';
-
-import {
-  initializeIncode,
-  activateIncodeSession,
-} from '../../infrastructure/incode/incode.client';
+  type IncodeStatus,
+} from "../context/incode.context";
 
 interface Props {
   children: ReactNode;
   autoInitialize?: boolean;
 }
 
-export function IncodeProvider({
-  children,
-  autoInitialize = true,
-}: Props) {
-  const [status, setStatus] =
-    useState<IncodeStatus>('idle');
+export function IncodeProvider({ children, autoInitialize = true }: Props) {
+  const [status, setStatus] = useState<IncodeStatus>("idle");
 
-  const [error, setError] =
-    useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const initializationRef =
-    useRef<Promise<void> | null>(null);
+  const initializationRef = useRef<Promise<void> | null>(null);
 
   const activatingRef = useRef(false);
 
@@ -45,21 +37,19 @@ export function IncodeProvider({
       return initializationRef.current;
     }
 
-    setStatus('initializing');
+    setStatus("initializing");
     setError(null);
 
     initializationRef.current = initializeIncode()
       .then(() => {
-        setStatus('ready');
+        setStatus("ready");
       })
       .catch((error) => {
         initializationRef.current = null;
 
-        setStatus('error');
+        setStatus("error");
 
-        setError(
-          'No fue posible inicializar Incode'
-        );
+        setError("No fue posible inicializar Incode");
 
         throw error;
       });
@@ -70,9 +60,7 @@ export function IncodeProvider({
   const activateSession = useCallback(
     async (token: string): Promise<void> => {
       if (activatingRef.current) {
-        throw new Error(
-          'Incode session activation in progress'
-        );
+        throw new Error("Incode session activation in progress");
       }
 
       activatingRef.current = true;
@@ -80,34 +68,30 @@ export function IncodeProvider({
       try {
         await initialize();
 
-        setStatus('activating');
+        setStatus("activating");
         setError(null);
 
         await activateIncodeSession(token);
 
-        setStatus('active');
+        setStatus("active");
       } catch (error) {
-        setStatus('error');
+        setStatus("error");
 
-        setError(
-          'No fue posible activar la sesión de Incode'
-        );
+        setError("No fue posible activar la sesión de Incode");
 
         throw error;
       } finally {
         activatingRef.current = false;
       }
     },
-    [initialize]
+    [initialize],
   );
 
   useEffect(() => {
     if (!autoInitialize) return;
 
     void initialize().catch(() => {
-      console.error(
-        '[Incode] SDK initialization failed'
-      );
+      console.error("[Incode] SDK initialization failed");
     });
   }, [autoInitialize, initialize]);
 
@@ -115,23 +99,14 @@ export function IncodeProvider({
     () => ({
       status,
       error,
-      isReady:
-        status === 'ready' ||
-        status === 'active',
+      isReady: status === "ready" || status === "active",
       initialize,
       activateSession,
     }),
-    [
-      status,
-      error,
-      initialize,
-      activateSession,
-    ]
+    [status, error, initialize, activateSession],
   );
 
   return (
-    <IncodeContext.Provider value={value}>
-      {children}
-    </IncodeContext.Provider>
+    <IncodeContext.Provider value={value}>{children}</IncodeContext.Provider>
   );
 }

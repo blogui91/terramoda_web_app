@@ -1,5 +1,6 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { LoginOutcome } from "../../application/dto/login-outcome";
 import { AuthGatewayError } from "../../application/errors/auth-gateway-error";
@@ -33,8 +34,10 @@ export async function loginAction(
     };
   }
 
+  let outcome: LoginOutcome;
+
   try {
-    return await createLoginUseCase().execute(parsed.data);
+    outcome = await createLoginUseCase().execute(parsed.data);
   } catch (error) {
     if (error instanceof AuthGatewayError) {
       console.error(`[auth] ${error.name}: ${error.message}`);
@@ -44,4 +47,10 @@ export async function loginAction(
 
     throw error;
   }
+
+  if (outcome.kind === "authenticated") redirect("/");
+  if (outcome.kind === "mfa-required") redirect("/login/mfa");
+  if (outcome.kind === "password-change-required") redirect("/change-password");
+
+  return outcome;
 }
