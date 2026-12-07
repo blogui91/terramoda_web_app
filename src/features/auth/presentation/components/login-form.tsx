@@ -26,7 +26,7 @@ function messageFor(result: LoginActionResult | null): string | null {
     case "mfa-required":
       return null;
     case "password-change-required":
-      return "Debes cambiar tu contraseña temporal.";
+      return null;
   }
 }
 

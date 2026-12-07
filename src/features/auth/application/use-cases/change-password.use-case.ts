@@ -25,5 +25,5 @@ export class ChangePasswordUseCase {
     if (result.kind === "changed") await this.sessions.clear();
 
     return result;
-  } 
+  }
 }

@@ -22,7 +22,7 @@ function messageFor(result: VerifyMfaActionResult | null): string | null {
     case "unavailable":
       return "El servicio no está disponible. Inténtalo de nuevo.";
     case "password-change-required":
-      return "Debes cambiar tu contraseña temporal.";
+      return null;
     case "authenticated":
     case "no-challenge":
       return null;

@@ -35,6 +35,9 @@ export async function verifyMfaAction(
 
   if (outcome.kind === "authenticated") redirect("/");
   if (outcome.kind === "no-challenge") redirect("/login");
+  if (outcome.kind === "password-change-required") {
+    redirect("/change-password");
+  }
 
   return outcome;
 }
