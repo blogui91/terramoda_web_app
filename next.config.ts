@@ -33,6 +33,23 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // El navegador llama a /api/core/*; Next lo reenvía al backend (sin CORS).
+  // Solo se reenvían los endpoints que usa el onboarding, no toda la API.
+  async rewrites() {
+    const core = process.env.TERRAMODA_CORE_URL?.replace(/\/$/, "");
+
+    if (!core) return [];
+
+    return [
+      "onboarding/session/:token",
+      "biometrics/start-session",
+      "biometrics/finish",
+      "onboarding/complete",
+    ].map((path) => ({
+      source: `/api/core/${path}`,
+      destination: `${core}/api/v1/${path}`,
+    }));
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
