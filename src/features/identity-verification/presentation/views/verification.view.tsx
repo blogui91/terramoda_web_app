@@ -1,10 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { IncodeFlow } from "../components/incode-flow";
 import type { VerificationSession } from "../../domain/entities/verification-session";
+import { IncodeFlow } from "../components/incode-flow";
 import { useIncode } from "../hooks/use-incode";
-import { createSession } from "@incodetech/core/session";
 
 type VerificationStatus =
   | "idle"
