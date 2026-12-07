@@ -2,6 +2,8 @@
 
 import { createContext } from "react";
 
+import type { VerificationSession } from "../../domain/entities/verification-session";
+
 export type IncodeStatus =
   | "idle"
   | "initializing"
@@ -18,6 +20,8 @@ export interface IncodeContextValue {
   error: string | null;
 
   initialize: () => Promise<void>;
+
+  createSession: (signal?: AbortSignal) => Promise<VerificationSession>;
 
   activateSession: (token: string) => Promise<void>;
 }

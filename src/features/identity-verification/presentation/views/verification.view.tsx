@@ -1,13 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  createVerificationSession,
-  type VerificationSession,
-} from "../../infrastructure/api/verification.api";
-
 import { IncodeFlow } from "../components/incode-flow";
+import type { VerificationSession } from "../../domain/entities/verification-session";
 import { useIncode } from "../hooks/use-incode";
+import { createSession } from "@incodetech/core/session";
 
 type VerificationStatus =
   | "idle"
@@ -22,6 +19,7 @@ export function VerificationView() {
     isReady,
     error: sdkError,
     initialize,
+    createSession,
     activateSession,
   } = useIncode();
 
@@ -57,7 +55,7 @@ export function VerificationView() {
     setSession(null);
 
     try {
-      const newSession = await createVerificationSession(controller.signal);
+      const newSession = await createSession(controller.signal);
 
       if (controller.signal.aborted) return;
 
@@ -126,9 +124,7 @@ export function VerificationView() {
         </p>
       </header>
 
-      {sdkStatus === "initializing" && (
-        <p role="status">Inicializando SDK...</p>
-      )}
+      {sdkStatus === "initializing" && <output>Inicializando SDK...</output>}
 
       {sdkStatus === "error" && (
         <div className="space-y-2">

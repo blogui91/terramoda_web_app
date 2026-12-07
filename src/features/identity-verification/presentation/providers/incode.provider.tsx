@@ -8,10 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  activateIncodeSession,
-  initializeIncode,
-} from "../../infrastructure/incode/incode.client";
+import { createVerificationServices } from "../../composition";
 import {
   IncodeContext,
   type IncodeContextValue,
@@ -21,9 +18,19 @@ import {
 interface Props {
   children: ReactNode;
   autoInitialize?: boolean;
+  endpoint?: string;
 }
 
-export function IncodeProvider({ children, autoInitialize = true }: Props) {
+export function IncodeProvider({
+  children,
+  autoInitialize = true,
+  endpoint,
+}: Props) {
+  const services = useMemo(
+    () => createVerificationServices(endpoint),
+    [endpoint],
+  );
+
   const [status, setStatus] = useState<IncodeStatus>("idle");
 
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +47,8 @@ export function IncodeProvider({ children, autoInitialize = true }: Props) {
     setStatus("initializing");
     setError(null);
 
-    initializationRef.current = initializeIncode()
+    initializationRef.current = services
+      .initialize()
       .then(() => {
         setStatus("ready");
       })
@@ -55,7 +63,7 @@ export function IncodeProvider({ children, autoInitialize = true }: Props) {
       });
 
     return initializationRef.current;
-  }, []);
+  }, [services]);
 
   const activateSession = useCallback(
     async (token: string): Promise<void> => {
@@ -71,7 +79,7 @@ export function IncodeProvider({ children, autoInitialize = true }: Props) {
         setStatus("activating");
         setError(null);
 
-        await activateIncodeSession(token);
+        await services.activateSession(token);
 
         setStatus("active");
       } catch (error) {
@@ -84,7 +92,7 @@ export function IncodeProvider({ children, autoInitialize = true }: Props) {
         activatingRef.current = false;
       }
     },
-    [initialize],
+    [initialize, services],
   );
 
   useEffect(() => {
@@ -101,9 +109,10 @@ export function IncodeProvider({ children, autoInitialize = true }: Props) {
       error,
       isReady: status === "ready" || status === "active",
       initialize,
+      createSession: services.createSession,
       activateSession,
     }),
-    [status, error, initialize, activateSession],
+    [status, error, initialize, activateSession, services],
   );
 
   return (

@@ -1,5 +1,6 @@
 import "client-only";
 
+import type { IncodeSdkPort } from "../../application/ports/incode-sdk.port";
 import { incodeConfig } from "./incode.config";
 
 let setupPromise: Promise<void> | null = null;
@@ -37,3 +38,8 @@ export async function activateIncodeSession(token: string): Promise<void> {
 
   await initializeSession({ token });
 }
+
+export const incodeSdk: IncodeSdkPort = {
+  initialize: initializeIncode,
+  activateSession: activateIncodeSession,
+};
