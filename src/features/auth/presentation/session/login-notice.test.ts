@@ -9,6 +9,7 @@ describe("loginNoticeMessage", () => {
     "rejected",
     "password-changed",
     "password-change-expired",
+    "onboarding-completed",
   ])("devuelve un mensaje para el aviso conocido %s", (notice) => {
     expect(loginNoticeMessage(notice)).toEqual(expect.any(String));
     expect(loginNoticeMessage(notice)).not.toBe("");
@@ -22,6 +23,7 @@ describe("loginNoticeMessage", () => {
       "rejected",
       "password-changed",
       "password-change-expired",
+      "onboarding-completed",
     ];
     const messages = notices.map(loginNoticeMessage);
 

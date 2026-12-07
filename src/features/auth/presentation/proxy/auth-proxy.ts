@@ -6,7 +6,12 @@ import { createResolveSessionUseCase } from "../../composition";
 import { ProxyCookieJar } from "../../infrastructure/cookies/proxy-cookie.jar";
 
 const LOGIN_PATH = "/login";
-const PUBLIC_PATHS = [LOGIN_PATH, "/verify-identity", "/change-password"];
+const PUBLIC_PATHS = [
+  LOGIN_PATH,
+  "/verify-identity",
+  "/change-password",
+  "/onboarding",
+];
 
 function isPublic(pathname: string): boolean {
   return PUBLIC_PATHS.some(

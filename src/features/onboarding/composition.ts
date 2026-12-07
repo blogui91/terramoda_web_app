@@ -1,0 +1,56 @@
+import "server-only";
+
+import { CompleteOnboardingUseCase } from "./application/use-cases/complete-onboarding.use-case";
+import { FinishCaptureUseCase } from "./application/use-cases/finish-capture.use-case";
+import { OpenLinkUseCase } from "./application/use-cases/open-link.use-case";
+import { ReadOnboardingStateUseCase } from "./application/use-cases/read-onboarding-state.use-case";
+import { SimulateCaptureUseCase } from "./application/use-cases/simulate-capture.use-case";
+import { StartCaptureUseCase } from "./application/use-cases/start-capture.use-case";
+import { isFakeCaptureEnabled } from "./infrastructure/capture/capture-provider.config";
+import { CookieLinkTokenStore } from "./infrastructure/cookies/cookie-link-token.store";
+import { getNextCookieJar } from "./infrastructure/cookies/next-cookie.jar";
+import { TerramodaCoreCaptureSimulator } from "./infrastructure/terramoda-core/terramoda-core-capture.simulator";
+import { TerramodaCoreOnboardingGateway } from "./infrastructure/terramoda-core/terramoda-core-onboarding.gateway";
+
+const links = () => new CookieLinkTokenStore(getNextCookieJar);
+
+export function createOpenLinkUseCase(): OpenLinkUseCase {
+  return new OpenLinkUseCase(new TerramodaCoreOnboardingGateway(), links());
+}
+
+export function createReadOnboardingStateUseCase(): ReadOnboardingStateUseCase {
+  return new ReadOnboardingStateUseCase(
+    new TerramodaCoreOnboardingGateway(),
+    links(),
+  );
+}
+
+export function createStartCaptureUseCase(): StartCaptureUseCase {
+  return new StartCaptureUseCase(new TerramodaCoreOnboardingGateway(), links());
+}
+
+export function createFinishCaptureUseCase(): FinishCaptureUseCase {
+  return new FinishCaptureUseCase(
+    new TerramodaCoreOnboardingGateway(),
+    links(),
+  );
+}
+
+export function createCompleteOnboardingUseCase(): CompleteOnboardingUseCase {
+  return new CompleteOnboardingUseCase(
+    new TerramodaCoreOnboardingGateway(),
+    links(),
+  );
+}
+
+// El simulador solo se puede construir con el adaptador falso habilitado.
+export function createSimulateCaptureUseCase(): SimulateCaptureUseCase {
+  if (!isFakeCaptureEnabled()) {
+    throw new Error("El simulador de captura no está habilitado");
+  }
+
+  return new SimulateCaptureUseCase(
+    new TerramodaCoreCaptureSimulator(),
+    links(),
+  );
+}

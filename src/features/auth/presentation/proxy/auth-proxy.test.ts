@@ -48,6 +48,9 @@ describe("authProxy", () => {
     "/change-password",
     "/verify-identity",
     "/verify-identity/paso-2",
+    "/onboarding",
+    "/onboarding/capture",
+    "/onboarding/un-token-de-liga",
   ])("deja pasar la ruta pública %s sin resolver la sesión", async (path) => {
     const response = await authProxy(request(path));
 
@@ -60,6 +63,8 @@ describe("authProxy", () => {
     "/loginx",
     "/change-passwordx",
     "/admin/login",
+    "/onboardingx",
+    "/admin/onboarding",
   ])("no trata %s como ruta pública", async (path) => {
     resolveWith({ kind: "anonymous" });
 

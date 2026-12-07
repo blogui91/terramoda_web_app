@@ -12,7 +12,14 @@ type VerificationStatus =
   | "completed"
   | "error";
 
-export function VerificationView() {
+interface Props {
+  // Se llama cuando el SDK avisa que el empleado terminó la captura. NO significa
+  // "identidad aprobada": el resultado lo confirma el servidor. Si lanza, la vista
+  // muestra un error y permite reintentar.
+  onFinish?: (interviewId: string) => void | Promise<void>;
+}
+
+export function VerificationView({ onFinish }: Props = {}) {
   const {
     status: sdkStatus,
     isReady,
@@ -31,6 +38,16 @@ export function VerificationView() {
   const startingRef = useRef(false);
 
   const abortRef = useRef<AbortController | null>(null);
+
+  // Referencias para que handleFinish conserve la misma identidad entre renders:
+  // si cambiara, IncodeFlow se volvería a montar en pleno proceso de captura.
+  const interviewIdRef = useRef<string | null>(null);
+
+  const onFinishRef = useRef(onFinish);
+
+  useEffect(() => {
+    onFinishRef.current = onFinish;
+  }, [onFinish]);
 
   useEffect(() => {
     return () => {
@@ -62,6 +79,8 @@ export function VerificationView() {
 
       if (controller.signal.aborted) return;
 
+      interviewIdRef.current = newSession.interviewId;
+
       setSession(newSession);
       setStatus("running");
     } catch {
@@ -80,8 +99,17 @@ export function VerificationView() {
   }
 
   const handleFinish = useCallback(() => {
+    const interviewId = interviewIdRef.current;
+
     setSession(null);
     setStatus("completed");
+
+    if (!interviewId || !onFinishRef.current) return;
+
+    void Promise.resolve(onFinishRef.current(interviewId)).catch(() => {
+      setError("No fue posible registrar el resultado de tu verificación");
+      setStatus("error");
+    });
   }, []);
 
   const handleError = useCallback(() => {

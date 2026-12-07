@@ -3,7 +3,8 @@ import type { SessionEndReason } from "../../application/dto/session-resolution"
 type LoginNotice =
   | SessionEndReason
   | "password-changed"
-  | "password-change-expired";
+  | "password-change-expired"
+  | "onboarding-completed";
 
 const MESSAGES: Record<LoginNotice, string> = {
   idle: "Tu sesión se cerró por inactividad. Inicia sesión de nuevo.",
@@ -14,6 +15,8 @@ const MESSAGES: Record<LoginNotice, string> = {
     "Tu contraseña se actualizó. Inicia sesión con la nueva contraseña.",
   "password-change-expired":
     "El cambio de contraseña venció. Inicia sesión de nuevo para continuar.",
+  "onboarding-completed":
+    "Tu cuenta fue creada. Inicia sesión con tu teléfono y tu contraseña.",
 };
 
 export function loginNoticeMessage(
