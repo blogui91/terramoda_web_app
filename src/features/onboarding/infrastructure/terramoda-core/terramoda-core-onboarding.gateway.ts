@@ -54,9 +54,13 @@ export class TerramodaCoreOnboardingGateway implements OnboardingGateway {
     }
   }
 
-  async startCapture(linkToken: string): Promise<StartCaptureResult> {
+  async startCapture(
+    linkToken: string,
+    redirectUrl: string,
+  ): Promise<StartCaptureResult> {
     const response = await postJson(apiPath("biometrics/start-session"), {
       token: linkToken,
+      redirect_url: redirectUrl,
     });
 
     switch (response.status) {

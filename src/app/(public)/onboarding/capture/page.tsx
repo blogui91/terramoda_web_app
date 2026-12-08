@@ -1,4 +1,5 @@
 import {
+  CaptureGate,
   FakeCapture,
   IncodeCapture,
 } from "@terramoda/features/onboarding/client";
@@ -16,5 +17,9 @@ export const metadata: Metadata = {
 export default async function CapturePage() {
   await requireOnboardingStep("capture");
 
-  return getCaptureProvider() === "fake" ? <FakeCapture /> : <IncodeCapture />;
+  return (
+    <CaptureGate>
+      {getCaptureProvider() === "fake" ? <FakeCapture /> : <IncodeCapture />}
+    </CaptureGate>
+  );
 }

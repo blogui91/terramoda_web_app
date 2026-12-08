@@ -8,7 +8,11 @@ import type { LinkLookupResult } from "../../domain/link-lookup-result";
 
 export interface OnboardingGateway {
   lookupLink(linkToken: string): Promise<LinkLookupResult>;
-  startCapture(linkToken: string): Promise<StartCaptureResult>;
+  // redirectUrl: a dónde regresa al empleado al terminar la captura.
+  startCapture(
+    linkToken: string,
+    redirectUrl: string,
+  ): Promise<StartCaptureResult>;
   finishCapture(
     linkToken: string,
     interviewId: string,

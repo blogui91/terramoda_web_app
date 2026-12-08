@@ -2,10 +2,12 @@ import "server-only";
 
 import { CompleteOnboardingUseCase } from "./application/use-cases/complete-onboarding.use-case";
 import { FinishCaptureUseCase } from "./application/use-cases/finish-capture.use-case";
+import { GetHandoffLinkUseCase } from "./application/use-cases/get-handoff-link.use-case";
 import { OpenLinkUseCase } from "./application/use-cases/open-link.use-case";
 import { ReadOnboardingStateUseCase } from "./application/use-cases/read-onboarding-state.use-case";
 import { SimulateCaptureUseCase } from "./application/use-cases/simulate-capture.use-case";
 import { StartCaptureUseCase } from "./application/use-cases/start-capture.use-case";
+import { getAppOrigin } from "./infrastructure/app/app-origin.config";
 import { isFakeCaptureEnabled } from "./infrastructure/capture/capture-provider.config";
 import { CookieLinkTokenStore } from "./infrastructure/cookies/cookie-link-token.store";
 import { getNextCookieJar } from "./infrastructure/cookies/next-cookie.jar";
@@ -25,8 +27,16 @@ export function createReadOnboardingStateUseCase(): ReadOnboardingStateUseCase {
   );
 }
 
+export function createGetHandoffLinkUseCase(): GetHandoffLinkUseCase {
+  return new GetHandoffLinkUseCase(links(), getAppOrigin());
+}
+
 export function createStartCaptureUseCase(): StartCaptureUseCase {
-  return new StartCaptureUseCase(new TerramodaCoreOnboardingGateway(), links());
+  return new StartCaptureUseCase(
+    new TerramodaCoreOnboardingGateway(),
+    links(),
+    getAppOrigin(),
+  );
 }
 
 export function createFinishCaptureUseCase(): FinishCaptureUseCase {

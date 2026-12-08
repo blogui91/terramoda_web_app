@@ -9,16 +9,47 @@ import { FinishCaptureUseCase } from "./finish-capture.use-case";
 import { SimulateCaptureUseCase } from "./simulate-capture.use-case";
 import { StartCaptureUseCase } from "./start-capture.use-case";
 
+const APP_ORIGIN = "https://app.terramoda.co";
+
 describe("StartCaptureUseCase", () => {
   it("devuelve no-link sin llamar a Core cuando no hay cookie", async () => {
     const gateway = createGatewayMock();
     const useCase = new StartCaptureUseCase(
       gateway,
       new InMemoryLinkTokenStore(null),
+      APP_ORIGIN,
     );
 
     await expect(useCase.execute()).resolves.toEqual({ kind: "no-link" });
     expect(gateway.startCapture).not.toHaveBeenCalled();
+  });
+
+  it("devuelve no-link sin llamar a Core si el token guardado no es plausible", async () => {
+    const gateway = createGatewayMock();
+    const useCase = new StartCaptureUseCase(
+      gateway,
+      new InMemoryLinkTokenStore("   "),
+      APP_ORIGIN,
+    );
+
+    await expect(useCase.execute()).resolves.toEqual({ kind: "no-link" });
+    expect(gateway.startCapture).not.toHaveBeenCalled();
+  });
+
+  it("manda a Core un redirectUrl armado con el origen configurado", async () => {
+    const gateway = createGatewayMock();
+    gateway.startCapture.mockResolvedValue({ kind: "expired" });
+
+    await new StartCaptureUseCase(
+      gateway,
+      new InMemoryLinkTokenStore(LINK_TOKEN),
+      APP_ORIGIN,
+    ).execute();
+
+    expect(gateway.startCapture).toHaveBeenCalledWith(
+      LINK_TOKEN,
+      `${APP_ORIGIN}/onboarding/${LINK_TOKEN}`,
+    );
   });
 
   it.each([
@@ -35,10 +66,14 @@ describe("StartCaptureUseCase", () => {
     const useCase = new StartCaptureUseCase(
       gateway,
       new InMemoryLinkTokenStore(LINK_TOKEN),
+      APP_ORIGIN,
     );
 
     await expect(useCase.execute()).resolves.toEqual(result);
-    expect(gateway.startCapture).toHaveBeenCalledWith(LINK_TOKEN);
+    expect(gateway.startCapture).toHaveBeenCalledWith(
+      LINK_TOKEN,
+      expect.any(String),
+    );
   });
 });
 

@@ -6,6 +6,7 @@ import { TerramodaCoreOnboardingGateway } from "./terramoda-core-onboarding.gate
 const fetchMock = vi.fn<typeof fetch>();
 const BASE = "http://127.0.0.1:4020";
 const TOKEN = "demo-valid-001";
+const REDIRECT_URL = `https://app.terramoda.co/onboarding/${TOKEN}`;
 
 function reply(status: number, body?: unknown): Response {
   return new Response(body === undefined ? null : JSON.stringify(body), {
@@ -59,7 +60,7 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
         reply(200, { interview_id: "int-1", sdk_session_token: "sdk-1" }),
       );
 
-      await expect(gateway.startCapture(TOKEN)).resolves.toEqual({
+      await expect(gateway.startCapture(TOKEN, REDIRECT_URL)).resolves.toEqual({
         kind: "started",
         session: { sdkToken: "sdk-1", interviewId: "int-1" },
       });
@@ -69,7 +70,10 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
       expect(request.url).toBe(`${BASE}/api/v1/biometrics/start-session`);
       expect(request.method).toBe("POST");
       expect(request.headers.get("content-type")).toBe("application/json");
-      expect(request.body).toEqual({ token: TOKEN });
+      expect(request.body).toEqual({
+        token: TOKEN,
+        redirect_url: REDIRECT_URL,
+      });
       expect(request.url).not.toContain(TOKEN);
       expect(request.cache).toBe("no-store");
       expect(request.hasTimeout).toBe(true);
@@ -82,7 +86,9 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
     ])("traduce el estado %i", async (status, expected) => {
       fetchMock.mockResolvedValue(reply(status));
 
-      await expect(gateway.startCapture(TOKEN)).resolves.toEqual(expected);
+      await expect(gateway.startCapture(TOKEN, REDIRECT_URL)).resolves.toEqual(
+        expected,
+      );
     });
 
     it.each([
@@ -90,7 +96,7 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
     ])("lanza error con el estado %i", async (status) => {
       fetchMock.mockResolvedValue(reply(status));
 
-      const error = await failureOf(gateway.startCapture(TOKEN));
+      const error = await failureOf(gateway.startCapture(TOKEN, REDIRECT_URL));
 
       expect(error).toBeInstanceOf(OnboardingGatewayError);
       expect(error.message).toContain(String(status));
@@ -103,9 +109,9 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
     ])("lanza error cuando la respuesta viene %s", async (_name, body) => {
       fetchMock.mockResolvedValue(reply(200, body));
 
-      await expect(gateway.startCapture(TOKEN)).rejects.toBeInstanceOf(
-        OnboardingGatewayError,
-      );
+      await expect(
+        gateway.startCapture(TOKEN, REDIRECT_URL),
+      ).rejects.toBeInstanceOf(OnboardingGatewayError);
     });
 
     it("no filtra ni el token de la liga ni el del SDK en los errores", async () => {
@@ -113,7 +119,9 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
         reply(200, { interview_id: "", sdk_session_token: "sdk-secreto" }),
       );
 
-      const error = await failureOf(gateway.startCapture("liga-secreta"));
+      const error = await failureOf(
+        gateway.startCapture("liga-secreta", REDIRECT_URL),
+      );
 
       expect(error.message).not.toContain("liga-secreta");
       expect(error.message).not.toContain("sdk-secreto");
