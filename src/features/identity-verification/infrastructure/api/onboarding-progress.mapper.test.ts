@@ -43,10 +43,24 @@ describe("interpretProgressResponse", () => {
   });
 
   it.each([
-    401, 404, 410,
-  ])("trata el %i como liga que ya no sirve", (status) => {
-    expect(interpretProgressResponse(status, { error: "x" })).toEqual({
+    [401, "no-link"],
+    [404, "not-found"],
+    [410, "expired"],
+  ])("trata el %i con error %s como liga que ya no sirve", (status, error) => {
+    expect(interpretProgressResponse(status, { error })).toEqual({
       kind: "gone",
+    });
+  });
+
+  it.each([
+    ["un 404 sin cuerpo (la ruta no existe)", 404, null],
+    ["un 404 con HTML de otro servidor", 404, "<html>Not found</html>"],
+    ["un 404 con otro error", 404, { error: "expired" }],
+    ["un 401 con otro error", 401, { error: "forbidden" }],
+    ["un 410 sin error", 410, {}],
+  ])("trata %s como fallo pasajero, no como liga perdida", (_name, status, body) => {
+    expect(interpretProgressResponse(status, body)).toEqual({
+      kind: "unavailable",
     });
   });
 

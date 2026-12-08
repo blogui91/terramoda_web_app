@@ -11,8 +11,17 @@ const bodySchema = z.object({
   ]),
 });
 
-// Sin cookie de liga (401), liga inexistente (404) o vencida (410): esperar más no sirve.
-const LINK_GONE_STATUSES = new Set([401, 404, 410]);
+// Lo que /api/onboarding/state responde cuando la liga ya no sirve: esperar más no
+// ayuda. Se exige el cuerpo de error propio de la ruta, no solo el código HTTP: si la
+// ruta no existe (404 del servidor) o la responde otro servicio, eso NO es "liga
+// inexistente"; tratarlo así mandaría al empleado a /onboarding en bucle.
+const GONE_ERROR_BY_STATUS = new Map<number, string>([
+  [401, "no-link"],
+  [404, "not-found"],
+  [410, "expired"],
+]);
+
+const errorBodySchema = z.object({ error: z.string() });
 
 // Traduce la respuesta de /api/onboarding/state. No confía en la forma del cuerpo:
 // lo que no encaja se trata como fallo pasajero.
@@ -28,7 +37,12 @@ export function interpretProgressResponse(
       : { kind: "unavailable" };
   }
 
-  return LINK_GONE_STATUSES.has(status)
+  const expected = GONE_ERROR_BY_STATUS.get(status);
+  const error = errorBodySchema.safeParse(body);
+
+  return expected !== undefined &&
+    error.success &&
+    error.data.error === expected
     ? { kind: "gone" }
     : { kind: "unavailable" };
 }
