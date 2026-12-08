@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { onboardingLink } from "../lib/onboarding-link";
 import type { AdditionalDataValues } from "../schemas/additional-data.schema";
 import {
   completeOnboarding,
@@ -10,18 +11,26 @@ import {
 const sessionKey = (token: string) => ["onboarding-session", token] as const;
 
 // Dice en qué paso va el empleado. Los errores (liga inválida/vencida) no se reintentan.
-export function useOnboardingSession(token: string) {
+// pollMs: vuelve a consultar cada tanto (la pantalla de escritorio espera al teléfono).
+export function useOnboardingSession(
+  token: string,
+  options: { pollMs?: number } = {},
+) {
   return useQuery({
     queryKey: sessionKey(token),
     queryFn: () => getSession(token),
     retry: false,
     refetchOnWindowFocus: false,
+    refetchInterval: options.pollMs ?? false,
   });
 }
 
 // Pide al backend la sesión del SDK de Incode.
 export function useStartCapture(token: string) {
-  return useMutation({ mutationFn: () => startCapture(token) });
+  return useMutation({
+    mutationFn: () =>
+      startCapture(token, onboardingLink(window.location.origin, token)),
+  });
 }
 
 // Avisa que el SDK terminó y vuelve a consultar el paso (pasa a "datos adicionales").

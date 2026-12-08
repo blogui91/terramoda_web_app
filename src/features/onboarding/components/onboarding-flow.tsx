@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { useOnboardingSession } from "../hooks/use-onboarding";
 import { ApiError } from "../services/onboarding.service";
 import { AdditionalDataForm } from "./additional-data-form";
-import { CaptureStep } from "./capture-step";
+import { CaptureGate } from "./capture-gate";
 
 const LOGIN_URL = "/login?notice=onboarding-completed";
 
@@ -23,7 +23,9 @@ export function OnboardingFlow({ token }: { token: string }) {
     return <Message>Cargando…</Message>;
   }
 
-  if (session.isError) {
+  // Con datos previos (la pantalla de escritorio sigue consultando) un fallo de red
+  // no debe tirar la pantalla; solo el primer fallo muestra el error.
+  if (session.isError && !session.data) {
     const status = session.error instanceof ApiError ? session.error.status : 0;
 
     if (status === 404) {
@@ -50,7 +52,7 @@ export function OnboardingFlow({ token }: { token: string }) {
 
   const { data } = session;
 
-  if (data.next_step === "capture") return <CaptureStep token={token} />;
+  if (data.next_step === "capture") return <CaptureGate token={token} />;
 
   if (data.next_step === "provide_missing_data") {
     return (

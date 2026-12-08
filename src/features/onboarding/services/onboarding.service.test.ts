@@ -4,6 +4,7 @@ import {
   buildCompletePayload,
   formFieldsFromProblem,
   getSession,
+  startCapture,
 } from "./onboarding.service";
 
 const values = {
@@ -56,6 +57,30 @@ describe("formFieldsFromProblem", () => {
     expect(
       formFieldsFromProblem({ invalid_fields: ["otro", "__proto__"] }),
     ).toEqual([]);
+  });
+});
+
+describe("startCapture", () => {
+  it("manda el token y el redirectUrl al iniciar la sesión de Incode", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(
+          JSON.stringify({ interview_id: "i-1", sdk_session_token: "sdk" }),
+          { status: 200 },
+        ),
+      );
+
+    vi.stubGlobal("fetch", fetchMock);
+    await startCapture("tok", "https://app.terramoda.co/onboarding/tok");
+
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
+
+    expect(url).toBe("/api/core/biometrics/start-session");
+    expect(JSON.parse(init.body)).toEqual({
+      token: "tok",
+      redirect_url: "https://app.terramoda.co/onboarding/tok",
+    });
   });
 });
 

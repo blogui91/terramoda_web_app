@@ -70,8 +70,12 @@ export function getSession(token: string) {
   );
 }
 
-export function startCapture(token: string) {
-  return request<CaptureSession>("/biometrics/start-session", { token });
+// redirectUrl: a dónde regresa al empleado al terminar (el mismo enlace de onboarding).
+export function startCapture(token: string, redirectUrl: string) {
+  return request<CaptureSession>("/biometrics/start-session", {
+    token,
+    redirect_url: redirectUrl,
+  });
 }
 
 export function finishCapture(token: string, interviewId: string) {
