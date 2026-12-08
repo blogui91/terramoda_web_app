@@ -1,4 +1,4 @@
-import { resolveOnboardingDestination } from "@terramoda/features/onboarding/server";
+import { resolveOnboardingDestination } from "@terramoda/features/identity-verification/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 

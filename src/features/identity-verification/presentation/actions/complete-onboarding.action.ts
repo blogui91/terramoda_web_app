@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { OnboardingGatewayError } from "../../application/errors/onboarding-gateway-error";
-import { createCompleteOnboardingUseCase } from "../../composition";
+import { createCompleteOnboardingUseCase } from "../../composition.server";
 import type {
   CompleteOnboardingInput,
   OnboardingField,

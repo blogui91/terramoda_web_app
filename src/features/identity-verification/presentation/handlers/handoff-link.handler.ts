@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createGetHandoffLinkUseCase } from "../../composition";
+import { createGetHandoffLinkUseCase } from "../../composition.server";
 import { errorResponse, noStoreJson } from "./responses";
 import { isSameOrigin } from "./same-origin";
 

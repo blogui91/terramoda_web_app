@@ -1,13 +1,13 @@
 import "server-only";
 
 import type { StartCaptureOutcome } from "../../application/dto/capture-outcomes";
-import { createStartCaptureUseCase } from "../../composition";
+import { createStartCaptureUseCase } from "../../composition.server";
 import { errorResponse, gatewayFailure, noStoreJson } from "./responses";
 import { isSameOrigin } from "./same-origin";
 
 // BFF de la captura: el navegador pide la sesión del SDK y esta ruta la obtiene de
 // Core usando la cookie de la liga. El token de la liga nunca llega a JavaScript.
-// La forma de la respuesta ({ token, interviewId }) es la que espera identity-verification.
+// La forma de la respuesta ({ token, interviewId }) es la que espera el componente de captura.
 export async function startCaptureHandler(request: Request): Promise<Response> {
   if (!isSameOrigin(request)) return errorResponse("forbidden");
 

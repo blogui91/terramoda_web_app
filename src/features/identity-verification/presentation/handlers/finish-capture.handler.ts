@@ -2,22 +2,15 @@ import "server-only";
 
 import { z } from "zod";
 import type { FinishCaptureOutcome } from "../../application/dto/capture-outcomes";
-import { createSimulateCaptureUseCase } from "../../composition";
-import { isFakeCaptureEnabled } from "../../infrastructure/capture/capture-provider.config";
+import { createFinishCaptureUseCase } from "../../composition.server";
 import { errorResponse, gatewayFailure, noStoreJson } from "./responses";
 import { isSameOrigin } from "./same-origin";
 
-const bodySchema = z.object({
-  result: z.enum(["pending", "approved", "temporary-error", "manual-review"]),
-});
+const bodySchema = z.object({ interviewId: z.string().min(1).max(128) });
 
-// SOLO DESARROLLO. Fuera de él (o sin IDENTITY_PROVIDER=fake) responde 404 como si
-// la ruta no existiera, antes de leer la petición o tocar cualquier servicio.
-export async function simulateCaptureHandler(
+export async function finishCaptureHandler(
   request: Request,
 ): Promise<Response> {
-  if (!isFakeCaptureEnabled()) return new Response(null, { status: 404 });
-
   if (!isSameOrigin(request)) return errorResponse("forbidden");
 
   const body = bodySchema.safeParse(await request.json().catch(() => null));
@@ -27,7 +20,7 @@ export async function simulateCaptureHandler(
   let outcome: FinishCaptureOutcome;
 
   try {
-    outcome = await createSimulateCaptureUseCase().execute(body.data.result);
+    outcome = await createFinishCaptureUseCase().execute(body.data.interviewId);
   } catch (error) {
     return gatewayFailure(error);
   }

@@ -3,7 +3,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import type { OnboardingState } from "../../application/dto/onboarding-state";
 import { OnboardingGatewayError } from "../../application/errors/onboarding-gateway-error";
-import { createReadOnboardingStateUseCase } from "../../composition";
+import { createReadOnboardingStateUseCase } from "../../composition.server";
 import type {
   OnboardingSession,
   OnboardingStep,

@@ -1,12 +1,10 @@
 "use client";
 
-import {
-  IncodeProvider,
-  VerificationView,
-} from "@terramoda/features/identity-verification/client";
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import { finishCapture } from "../../infrastructure/api/capture.api";
+import { IncodeProvider } from "../providers/incode.provider";
+import { VerificationView } from "../views/verification.view";
 
 // Captura REAL con el SDK de Incode. La sesión del SDK se pide a nuestro BFF, que
 // la obtiene de Core con la cookie de la liga.

@@ -8,7 +8,7 @@ const composition = vi.hoisted(() => ({
   createOpenLinkUseCase: vi.fn(),
 }));
 
-vi.mock("../../composition", () => composition);
+vi.mock("../../composition.server", () => composition);
 
 import { finishCaptureHandler } from "./finish-capture.handler";
 import { simulateCaptureHandler } from "./simulate-capture.handler";

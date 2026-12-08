@@ -1,4 +1,4 @@
-import { openLinkHandler } from "@terramoda/features/onboarding/server";
+import { openLinkHandler } from "@terramoda/features/identity-verification/server";
 
 // Aterrizaje de la liga que recibe el empleado: /onboarding/<token>
 export async function GET(

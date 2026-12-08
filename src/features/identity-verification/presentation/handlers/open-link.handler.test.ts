@@ -4,7 +4,7 @@ import { aSession } from "../../test-support/fakes";
 
 const composition = vi.hoisted(() => ({ createOpenLinkUseCase: vi.fn() }));
 
-vi.mock("../../composition", () => composition);
+vi.mock("../../composition.server", () => composition);
 
 import { openLinkHandler } from "./open-link.handler";
 

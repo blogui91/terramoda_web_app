@@ -2,7 +2,7 @@ import "server-only";
 
 import { NextResponse } from "next/server";
 import { OnboardingGatewayError } from "../../application/errors/onboarding-gateway-error";
-import { createOpenLinkUseCase } from "../../composition";
+import { createOpenLinkUseCase } from "../../composition.server";
 import type { LinkLookupResult } from "../../domain/link-lookup-result";
 import {
   destinationFor,

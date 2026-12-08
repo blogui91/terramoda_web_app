@@ -7,7 +7,7 @@ const composition = vi.hoisted(() => ({
   createReadOnboardingStateUseCase: vi.fn(),
 }));
 
-vi.mock("../../composition", () => composition);
+vi.mock("../../composition.server", () => composition);
 
 import { handoffLinkHandler } from "./handoff-link.handler";
 import { onboardingStateHandler } from "./onboarding-state.handler";

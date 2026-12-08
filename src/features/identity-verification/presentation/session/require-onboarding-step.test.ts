@@ -12,7 +12,7 @@ const composition = vi.hoisted(() => ({
   createReadOnboardingStateUseCase: vi.fn(),
 }));
 
-vi.mock("../../composition", () => composition);
+vi.mock("../../composition.server", () => composition);
 vi.mock("next/navigation", () => ({
   redirect: (location: string): never => {
     throw new RedirectSignal(location);

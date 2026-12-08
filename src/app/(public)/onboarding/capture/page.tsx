@@ -2,11 +2,11 @@ import {
   CaptureGate,
   FakeCapture,
   IncodeCapture,
-} from "@terramoda/features/onboarding/client";
+} from "@terramoda/features/identity-verification/client";
 import {
   getCaptureProvider,
   requireOnboardingStep,
-} from "@terramoda/features/onboarding/server";
+} from "@terramoda/features/identity-verification/server";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {

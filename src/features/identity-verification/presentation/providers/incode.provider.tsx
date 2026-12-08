@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { createVerificationServices } from "../../composition";
+import { createVerificationServices } from "../../composition.client";
 import {
   IncodeContext,
   type IncodeContextValue,

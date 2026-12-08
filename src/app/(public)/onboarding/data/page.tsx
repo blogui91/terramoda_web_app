@@ -1,8 +1,8 @@
-import { AdditionalDataForm } from "@terramoda/features/onboarding/client";
+import { AdditionalDataForm } from "@terramoda/features/identity-verification/client";
 import {
   requireOnboardingStep,
   verificationNotice,
-} from "@terramoda/features/onboarding/server";
+} from "@terramoda/features/identity-verification/server";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {

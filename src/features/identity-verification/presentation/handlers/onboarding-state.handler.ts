@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { OnboardingState } from "../../application/dto/onboarding-state";
-import { createReadOnboardingStateUseCase } from "../../composition";
+import { createReadOnboardingStateUseCase } from "../../composition.server";
 import { errorResponse, gatewayFailure, noStoreJson } from "./responses";
 import { isSameOrigin } from "./same-origin";
 
