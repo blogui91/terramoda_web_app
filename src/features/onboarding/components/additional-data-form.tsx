@@ -1,24 +1,18 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import type { ComponentProps } from "react";
 import { useForm } from "react-hook-form";
-import {
-  useCompleteOnboarding,
-  useRefreshSession,
-} from "../hooks/use-onboarding";
+import { completeOnboardingAction } from "../actions";
 import {
   type AdditionalDataInput,
   type AdditionalDataValues,
   additionalDataSchema,
   BLOOD_TYPES,
 } from "../schemas/additional-data.schema";
-import {
-  ApiError,
-  formFieldsFromProblem,
-  type VerificationStatus,
-} from "../services/onboarding.service";
+import type { VerificationStatus } from "../server/core";
 
 const PERSONAL_FIELDS = [
   {
@@ -49,19 +43,14 @@ const NOTICES: Partial<Record<VerificationStatus, string>> = {
 };
 
 interface Props {
-  token: string;
   fullName: string | null;
   verificationStatus: VerificationStatus;
 }
 
-export function AdditionalDataForm({
-  token,
-  fullName,
-  verificationStatus,
-}: Props) {
+export function AdditionalDataForm({ fullName, verificationStatus }: Props) {
   const router = useRouter();
-  const complete = useCompleteOnboarding(token);
-  const refreshSession = useRefreshSession(token);
+  // La server action corre en el servidor: lee el token de la cookie y habla con Core.
+  const complete = useMutation({ mutationFn: completeOnboardingAction });
 
   const {
     register,
@@ -75,49 +64,27 @@ export function AdditionalDataForm({
 
   function onSubmit(values: AdditionalDataValues) {
     complete.mutate(values, {
-      onSuccess: () => router.replace("/login?notice=onboarding-completed"),
-      onError: (error) => {
-        if (!(error instanceof ApiError)) {
-          return setError("root", {
-            message: "Servicio no disponible. Intenta de nuevo.",
-          });
+      onSuccess: (result) => {
+        if (result.kind === "done") {
+          return router.replace("/login?notice=onboarding-completed");
         }
+        // La liga cambió o falta la captura: /onboarding decide a dónde ir.
+        if (result.kind === "restart") return router.replace("/onboarding");
 
-        const { status, problem } = error;
-        const fields = formFieldsFromProblem(problem);
-
-        if (status === 400 && problem.source === "ecomoda-auth") {
-          return setError("password", {
-            message: "Esta contraseña no fue aceptada. Prueba con otra.",
-          });
-        }
-        if (fields.length > 0) {
-          const message =
-            status === 409
-              ? "Ya existe un registro con este dato."
-              : "Revisa este dato.";
-
-          for (const field of fields) setError(field, { message });
+        if (result.kind === "field-errors") {
+          for (const [field, message] of Object.entries(result.errors)) {
+            setError(field as keyof AdditionalDataInput, { message });
+          }
 
           return;
         }
-        if (
-          status === 404 ||
-          status === 410 ||
-          problem.next_step === "capture"
-        ) {
-          return refreshSession(); // el flujo muestra el error o regresa a la captura
-        }
-        if (status === 409) {
-          return setError("root", {
-            message: "Ya existe una cuenta con estos datos.",
-          });
-        }
 
+        setError("root", { message: result.text });
+      },
+      onError: () =>
         setError("root", {
           message: "Servicio no disponible. Intenta de nuevo.",
-        });
-      },
+        }),
     });
   }
 

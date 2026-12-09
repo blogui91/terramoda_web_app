@@ -1,13 +1,17 @@
 "use client";
 
-import { IncodeFlow } from "@terramoda/features/identity-verification/client";
+import { IncodeFlow } from "@terramoda/features/identity-verification/presentation/components/incode-flow";
+import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
-import { useFinishCapture, useStartCapture } from "../hooks/use-onboarding";
-import type { CaptureSession } from "../services/onboarding.service";
+import {
+  ApiError,
+  useFinishCapture,
+  useStartCapture,
+} from "../hooks/use-onboarding";
 
 let sdkReady: Promise<void> | null = null;
 
-// Inicializa el SDK de Incode (una sola vez) y le entrega la sesión que dio el backend.
+// Inicializa el SDK de Incode (una sola vez) y le entrega la sesión que dio el servidor.
 async function activateIncode(sdkToken: string) {
   const apiURL = process.env.NEXT_PUBLIC_INCODE_API_URL;
 
@@ -23,10 +27,18 @@ async function activateIncode(sdkToken: string) {
   await initializeSession({ token: sdkToken });
 }
 
-export function CaptureStep({ token }: { token: string }) {
-  const start = useStartCapture(token);
-  const finish = useFinishCapture(token);
-  const [session, setSession] = useState<CaptureSession | null>(null);
+// Captura real:
+//   1. pedimos la sesión a NUESTRO servidor (él la obtiene de Core con la cookie),
+//   2. el SDK de Incode toma las fotos,
+//   3. en onFinish avisamos a nuestro servidor (y él a Core) y volvemos a /onboarding.
+export function IncodeCapture() {
+  const router = useRouter();
+  const start = useStartCapture();
+  const finish = useFinishCapture();
+  const [session, setSession] = useState<{
+    token: string;
+    interviewId: string;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function handleStart() {
@@ -35,19 +47,28 @@ export function CaptureStep({ token }: { token: string }) {
     try {
       const newSession = await start.mutateAsync();
 
-      await activateIncode(newSession.sdk_session_token);
+      await activateIncode(newSession.token);
       setSession(newSession);
-    } catch {
+    } catch (e) {
+      // 404/409/410: la liga cambió; /onboarding decide a dónde ir.
+      if (e instanceof ApiError && [404, 409, 410].includes(e.status)) {
+        return router.replace("/onboarding");
+      }
+
       setError("No fue posible iniciar la verificación. Intenta de nuevo.");
     }
   }
 
   // Deben conservar su identidad entre renders: si cambian, IncodeFlow se vuelve a montar.
-  const interviewId = session?.interview_id;
+  const interviewId = session?.interviewId;
   const { mutate: finishMutate } = finish;
   const handleFinish = useCallback(() => {
-    if (interviewId) finishMutate(interviewId);
-  }, [interviewId, finishMutate]);
+    if (interviewId) {
+      finishMutate(interviewId, {
+        onSuccess: () => router.replace("/onboarding"),
+      });
+    }
+  }, [interviewId, finishMutate, router]);
   const handleError = useCallback(() => {
     setSession(null);
     setError("Ocurrió un error durante la verificación.");
@@ -60,7 +81,7 @@ export function CaptureStep({ token }: { token: string }) {
   if (session && !finish.isError) {
     return (
       <IncodeFlow
-        token={session.sdk_session_token}
+        token={session.token}
         onFinish={handleFinish}
         onError={handleError}
       />

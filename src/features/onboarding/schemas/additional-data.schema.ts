@@ -2,8 +2,8 @@ import { z } from "zod";
 
 // Campos HIPOTÉTICOS (el escenario real aún no los define). Para cambiarlos:
 // este archivo, el arreglo de campos en additional-data-form.tsx y
-// buildCompletePayload() en services/onboarding.service.ts.
-// Esta validación solo da buen mensaje al empleado; el backend vuelve a validar.
+// completeOnboarding() + FORM_FIELD_BY_CORE_NAME en server/core.ts.
+// Se valida en el navegador (buen mensaje), en la server action y en Core.
 
 export const BLOOD_TYPES = [
   "A+",

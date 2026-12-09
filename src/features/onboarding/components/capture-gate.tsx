@@ -1,31 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useCaptureEnvironment } from "../hooks/use-capture-environment";
-import { CaptureStep } from "./capture-step";
 import { DesktopHandoff } from "./desktop-handoff";
+import { FakeCapture } from "./fake-capture";
 import { InAppBrowserNotice } from "./in-app-browser-notice";
+import { IncodeCapture } from "./incode-capture";
 
 // Elige dónde se hace la captura según el dispositivo:
-// teléfono soportado -> SDK de Incode; escritorio -> QR; visor de otra app -> aviso.
-export function CaptureGate({ token }: { token: string }) {
+//   teléfono con Chrome/Safari -> captura aquí
+//   escritorio                 -> QR para seguir en el teléfono (o "continuar aquí")
+//   visor de otra app          -> aviso para abrir en Chrome/Safari
+// provider "fake" = simulador de desarrollo; "incode" = el SDK real.
+export function CaptureGate({
+  provider,
+  qr,
+}: {
+  provider: "fake" | "incode";
+  qr: ReactNode; // QR ya dibujado por el servidor
+}) {
   const environment = useCaptureEnvironment();
   const [captureHere, setCaptureHere] = useState(false);
 
   if (environment === null) return <p className="p-6">Cargando…</p>;
 
-  if (environment === "in-app-browser") {
-    return <InAppBrowserNotice token={token} />;
-  }
+  if (environment === "in-app-browser") return <InAppBrowserNotice />;
 
   if (environment === "desktop" && !captureHere) {
     return (
-      <DesktopHandoff
-        token={token}
-        onContinueHere={() => setCaptureHere(true)}
-      />
+      <DesktopHandoff qr={qr} onContinueHere={() => setCaptureHere(true)} />
     );
   }
 
-  return <CaptureStep token={token} />;
+  return provider === "fake" ? <FakeCapture /> : <IncodeCapture />;
 }

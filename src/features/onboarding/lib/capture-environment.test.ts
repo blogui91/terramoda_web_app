@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { detectCaptureEnvironment } from "./capture-environment";
-import { onboardingLink } from "./onboarding-link";
 
 const UA = {
   chromeAndroid:
@@ -52,19 +51,5 @@ describe("detectCaptureEnvironment", () => {
   it("trata Windows y Mac sin pantalla táctil como escritorio", () => {
     expect(detect(UA.chromeWindows)).toBe("desktop");
     expect(detect(UA.safariMac, 0)).toBe("desktop");
-  });
-});
-
-describe("onboardingLink", () => {
-  it("arma el enlace con el origen y el token", () => {
-    expect(onboardingLink("https://app.terramoda.co", "abc123")).toBe(
-      "https://app.terramoda.co/onboarding/abc123",
-    );
-  });
-
-  it("codifica el token para que no rompa la URL", () => {
-    expect(onboardingLink("https://x.test", "a/b?c")).toBe(
-      "https://x.test/onboarding/a%2Fb%3Fc",
-    );
   });
 });

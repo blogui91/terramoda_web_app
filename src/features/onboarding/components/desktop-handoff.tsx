@@ -1,31 +1,30 @@
 "use client";
 
-import { QRCodeSVG } from "qrcode.react";
-import { useEffect, useState } from "react";
-import { useOnboardingSession } from "../hooks/use-onboarding";
-import { onboardingLink } from "../lib/onboarding-link";
+import { useRouter } from "next/navigation";
+import { type ReactNode, useEffect } from "react";
+import { useOnboardingState } from "../hooks/use-onboarding";
 
 const POLL_MS = 3000;
 
 // Escritorio: la captura de ID y selfie sale mejor con la cámara del teléfono.
-// Mostramos el mismo enlace del correo como QR y esperamos aquí a que el teléfono
-// termine; al cambiar el paso, OnboardingFlow muestra el siguiente formulario.
+// Mostramos el QR y preguntamos cada 3 s a nuestro servidor si el teléfono ya terminó.
+// Cuando el paso deja de ser "capture", /onboarding nos lleva a la pantalla que sigue.
 export function DesktopHandoff({
-  token,
+  qr,
   onContinueHere,
 }: {
-  token: string;
+  qr: ReactNode;
   onContinueHere: () => void;
 }) {
-  // Mismo queryKey que OnboardingFlow: comparten caché y el intervalo vuelve a consultar.
-  const session = useOnboardingSession(token, { pollMs: POLL_MS });
-  const [link, setLink] = useState<string | null>(null);
+  const router = useRouter();
+  const state = useOnboardingState(POLL_MS);
+  const step = state.data?.nextStep;
 
   useEffect(() => {
-    setLink(onboardingLink(window.location.origin, token));
-  }, [token]);
+    if (step && step !== "capture") router.replace("/onboarding");
+  }, [step, router]);
 
-  const phoneFailed = session.data?.verification_status === "temporary_error";
+  const phoneFailed = state.data?.verificationStatus === "temporary_error";
 
   return (
     <main className="mx-auto max-w-lg space-y-4 p-6">
@@ -36,16 +35,7 @@ export function DesktopHandoff({
         enlace en Chrome (Android) o Safari (iPhone).
       </p>
 
-      {link && (
-        <div className="inline-block rounded-md bg-white p-3">
-          <QRCodeSVG
-            value={link}
-            size={224}
-            level="M"
-            title="Código QR para continuar en tu teléfono"
-          />
-        </div>
-      )}
+      {qr}
 
       <p aria-live="polite">
         {phoneFailed
@@ -53,7 +43,7 @@ export function DesktopHandoff({
           : "Esta pantalla avanzará sola cuando termines en tu teléfono."}
       </p>
 
-      {session.isError && (
+      {state.isError && (
         <output className="block">
           Perdimos la conexión con el servicio. Seguimos intentando…
         </output>
