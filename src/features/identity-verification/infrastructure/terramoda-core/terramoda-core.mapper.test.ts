@@ -67,12 +67,38 @@ describe("toOnboardingSession", () => {
   it("traduce la respuesta de Core a nuestro dominio", () => {
     expect(parse()).toEqual({
       fullName: "Beatriz Pinzón Solano",
+      organizationName: null,
+      employeeNumber: null,
       nextStep: "capture",
       verificationStatus: "pending",
     });
   });
 
+  it("incluye la organización y el número de empleado cuando Core los envía", () => {
+    expect(
+      parse({
+        organization: { name: "Compañía SA de CV" },
+        employee: {
+          full_name: "Beatriz Pinzón Solano",
+          employee_number: "00123",
+        },
+      }),
+    ).toMatchObject({
+      organizationName: "Compañía SA de CV",
+      employeeNumber: "00123",
+    });
+  });
+
   it.each([
+    ["sin organization", { organization: undefined }],
+    ["con nombre null", { organization: { name: null } }],
+    ["con organization vacía", { organization: {} }],
+  ])("deja la organización en null %s", (_name, override) => {
+    expect(parse(override).organizationName).toBeNull();
+  });
+
+  it.each([
+    ["consent", "consent"],
     ["capture", "capture"],
     ["provide_missing_data", "additional-data"],
     ["login", "login"],
@@ -102,8 +128,10 @@ describe("toOnboardingSession", () => {
   it("no filtra el teléfono ni la vigencia al dominio", () => {
     expect(JSON.stringify(parse())).not.toContain("0001");
     expect(Object.keys(parse()).sort()).toEqual([
+      "employeeNumber",
       "fullName",
       "nextStep",
+      "organizationName",
       "verificationStatus",
     ]);
   });

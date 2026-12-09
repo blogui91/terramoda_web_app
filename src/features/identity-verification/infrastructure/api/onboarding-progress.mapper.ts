@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { ProgressReadResult } from "../../application/dto/onboarding-progress";
 
 const bodySchema = z.object({
-  nextStep: z.enum(["capture", "additional-data", "login"]),
+  nextStep: z.enum(["consent", "capture", "additional-data", "login"]),
   verificationStatus: z.enum([
     "pending",
     "approved",

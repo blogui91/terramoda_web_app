@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const coreNextStepSchema = z.enum([
+  "consent",
   "capture",
   "provide_missing_data",
   "login",
@@ -19,7 +20,13 @@ export type CoreVerificationStatus = z.infer<
 >;
 
 export const sessionBodySchema = z.object({
-  employee: z.object({ full_name: z.string().min(1).nullish() }).optional(),
+  employee: z
+    .object({
+      full_name: z.string().min(1).nullish(),
+      employee_number: z.string().min(1).nullish(),
+    })
+    .optional(),
+  organization: z.object({ name: z.string().min(1).nullish() }).optional(),
   next_step: coreNextStepSchema,
   verification_status: coreVerificationStatusSchema,
 });

@@ -4,6 +4,7 @@ import { destinationFor } from "./onboarding-destination";
 
 describe("destinationFor", () => {
   it.each([
+    ["consent", "/onboarding/consent"],
     ["capture", "/onboarding/capture"],
     ["additional-data", "/onboarding/data"],
     ["login", "/login?notice=onboarding-completed"],

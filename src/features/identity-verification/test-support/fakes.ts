@@ -16,6 +16,8 @@ export function aSession(
 ): OnboardingSession {
   return {
     fullName: "María Fernanda López Ruiz",
+    organizationName: "Compañía SA de CV",
+    employeeNumber: "00123",
     nextStep: "capture",
     verificationStatus: "pending",
     ...override,
@@ -49,6 +51,7 @@ export function aCompleteInput(
 export function createGatewayMock() {
   return {
     lookupLink: vi.fn<OnboardingGateway["lookupLink"]>(),
+    acceptConsent: vi.fn<OnboardingGateway["acceptConsent"]>(),
     startCapture: vi.fn<OnboardingGateway["startCapture"]>(),
     finishCapture: vi.fn<OnboardingGateway["finishCapture"]>(),
     complete: vi.fn<OnboardingGateway["complete"]>(),

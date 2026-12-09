@@ -14,6 +14,18 @@ describe("interpretProgressResponse", () => {
     });
   });
 
+  it("acepta el paso de consentimiento", () => {
+    expect(
+      interpretProgressResponse(200, {
+        nextStep: "consent",
+        verificationStatus: "pending",
+      }),
+    ).toEqual({
+      kind: "progress",
+      progress: { nextStep: "consent", verificationStatus: "pending" },
+    });
+  });
+
   it("descarta campos de más (no deja pasar datos personales)", () => {
     expect(
       interpretProgressResponse(200, {

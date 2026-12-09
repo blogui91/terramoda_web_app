@@ -55,6 +55,57 @@ async function failureOf(promise: Promise<unknown>): Promise<Error> {
 describe("TerramodaCoreOnboardingGateway", () => {
   const gateway = new TerramodaCoreOnboardingGateway();
 
+  describe("acceptConsent", () => {
+    beforeEach(() => {
+      vi.stubEnv("TERRAMODA_CORE_URL", BASE);
+      vi.stubGlobal("fetch", fetchMock);
+      fetchMock.mockReset();
+    });
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    });
+
+    it("hace un POST con el token a onboarding/consent", async () => {
+      fetchMock.mockResolvedValue(reply(200, {}));
+
+      await gateway.acceptConsent(TOKEN);
+      const request = lastRequest();
+
+      expect(request.url).toBe(`${BASE}/api/v1/onboarding/consent`);
+      expect(request.method).toBe("POST");
+      expect(JSON.parse(String(request.body))).toEqual({ token: TOKEN });
+    });
+
+    it.each([
+      [200, { kind: "accepted" }],
+      [201, { kind: "accepted" }],
+      [204, { kind: "accepted" }],
+      [404, { kind: "not-found" }],
+      [409, { kind: "conflict" }],
+      [410, { kind: "expired" }],
+    ])("traduce el %i a %j", async (status, expected) => {
+      fetchMock.mockResolvedValue(
+        status === 204 ? new Response(null, { status }) : reply(status, {}),
+      );
+
+      await expect(gateway.acceptConsent(TOKEN)).resolves.toEqual(expected);
+    });
+
+    it.each([
+      ["respuesta inesperada", () => reply(500)],
+      ["fallo de red", () => Promise.reject(new TypeError("fetch failed"))],
+    ])("falla con un error de la pasarela (%s) sin incluir el token", async (_name, respond) => {
+      fetchMock.mockImplementation(async () => respond());
+
+      const error = await failureOf(gateway.acceptConsent(TOKEN));
+
+      expect(error).toBeInstanceOf(OnboardingGatewayError);
+      expect(error.message).not.toContain(TOKEN);
+    });
+  });
+
   beforeEach(() => {
     vi.stubEnv("TERRAMODA_CORE_URL", BASE);
     vi.stubGlobal("fetch", fetchMock);
@@ -74,7 +125,34 @@ describe("TerramodaCoreOnboardingGateway", () => {
         kind: "valid",
         session: {
           fullName: "Beatriz Pinzón Solano",
+          organizationName: null,
+          employeeNumber: null,
           nextStep: "capture",
+          verificationStatus: "pending",
+        },
+      });
+    });
+
+    it("entiende el paso de consentimiento con la organización y el número de empleado", async () => {
+      fetchMock.mockResolvedValue(
+        reply(200, {
+          ...coreBody,
+          next_step: "consent",
+          organization: { name: "Compañía SA de CV" },
+          employee: {
+            full_name: "Beatriz Pinzón Solano",
+            employee_number: "00123",
+          },
+        }),
+      );
+
+      await expect(gateway.lookupLink(TOKEN)).resolves.toEqual({
+        kind: "valid",
+        session: {
+          fullName: "Beatriz Pinzón Solano",
+          organizationName: "Compañía SA de CV",
+          employeeNumber: "00123",
+          nextStep: "consent",
           verificationStatus: "pending",
         },
       });

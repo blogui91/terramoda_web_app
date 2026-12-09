@@ -1,5 +1,6 @@
 import "server-only";
 
+import { AcceptConsentUseCase } from "./application/use-cases/accept-consent.use-case";
 import { CompleteOnboardingUseCase } from "./application/use-cases/complete-onboarding.use-case";
 import { FinishCaptureUseCase } from "./application/use-cases/finish-capture.use-case";
 import { GetHandoffLinkUseCase } from "./application/use-cases/get-handoff-link.use-case";
@@ -18,6 +19,13 @@ const links = () => new CookieLinkTokenStore(getNextCookieJar);
 
 export function createOpenLinkUseCase(): OpenLinkUseCase {
   return new OpenLinkUseCase(new TerramodaCoreOnboardingGateway(), links());
+}
+
+export function createAcceptConsentUseCase(): AcceptConsentUseCase {
+  return new AcceptConsentUseCase(
+    new TerramodaCoreOnboardingGateway(),
+    links(),
+  );
 }
 
 export function createReadOnboardingStateUseCase(): ReadOnboardingStateUseCase {

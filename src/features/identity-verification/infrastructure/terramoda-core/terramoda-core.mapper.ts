@@ -18,6 +18,7 @@ import type {
 type SessionBody = z.infer<typeof sessionBodySchema>;
 
 const stepByCoreStep: Record<CoreNextStep, OnboardingStep> = {
+  consent: "consent",
   capture: "capture",
   provide_missing_data: "additional-data",
   login: "login",
@@ -67,6 +68,8 @@ export function toOnboardingStep(step: CoreNextStep): OnboardingStep {
 export function toOnboardingSession(body: SessionBody): OnboardingSession {
   return {
     fullName: body.employee?.full_name ?? null,
+    organizationName: body.organization?.name ?? null,
+    employeeNumber: body.employee?.employee_number ?? null,
     nextStep: toOnboardingStep(body.next_step),
     verificationStatus: verificationByCoreStatus[body.verification_status],
   };

@@ -4,10 +4,13 @@ import type {
   StartCaptureResult,
 } from "../../domain/capture-result";
 import type { CompleteOnboardingResult } from "../../domain/complete-onboarding-result";
+import type { AcceptConsentResult } from "../../domain/consent-result";
 import type { LinkLookupResult } from "../../domain/link-lookup-result";
 
 export interface OnboardingGateway {
   lookupLink(linkToken: string): Promise<LinkLookupResult>;
+  // Core guarda la aceptación del aviso de privacidad (idempotente).
+  acceptConsent(linkToken: string): Promise<AcceptConsentResult>;
   // redirectUrl: a dónde regresa al empleado al terminar la captura.
   startCapture(
     linkToken: string,

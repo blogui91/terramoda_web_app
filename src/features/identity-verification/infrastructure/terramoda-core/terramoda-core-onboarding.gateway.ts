@@ -7,6 +7,7 @@ import type {
   StartCaptureResult,
 } from "../../domain/capture-result";
 import type { CompleteOnboardingResult } from "../../domain/complete-onboarding-result";
+import type { AcceptConsentResult } from "../../domain/consent-result";
 import type { LinkLookupResult } from "../../domain/link-lookup-result";
 import {
   apiPath,
@@ -47,6 +48,27 @@ export class TerramodaCoreOnboardingGateway implements OnboardingGateway {
       }
       case 404:
         return { kind: "not-found" };
+      case 410:
+        return { kind: "expired" };
+      default:
+        throw unexpectedStatus(response.status);
+    }
+  }
+
+  async acceptConsent(linkToken: string): Promise<AcceptConsentResult> {
+    const response = await postJson(apiPath("onboarding/consent"), {
+      token: linkToken,
+    });
+
+    switch (response.status) {
+      case 200:
+      case 201:
+      case 204:
+        return { kind: "accepted" };
+      case 404:
+        return { kind: "not-found" };
+      case 409:
+        return { kind: "conflict" };
       case 410:
         return { kind: "expired" };
       default:
