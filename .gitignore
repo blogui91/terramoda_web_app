@@ -5,6 +5,7 @@
 /.pnp
 .pnp.*
 .yarn/*
+.archify/*
 !.yarn/patches
 !.yarn/plugins
 !.yarn/releases
