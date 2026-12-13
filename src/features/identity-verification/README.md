@@ -49,8 +49,8 @@ Esta carpeta ya contiene dos cosas, separadas por capas y por archivo de entrada
 Entradas:
 - `client.ts`: componentes de React (captura, QR, formulario, SDK).
 - `server.ts`: handlers de las rutas `/api/onboarding/*` y las guardas de paso.
-- `composition.client.ts`: servicios del navegador (SDK de Incode).
-- `composition.server.ts`: casos de uso del servidor (Core, cookies, origen de la app).
+- `composition.client.ts`: servicios del navegador (SDK de Incode, llamadas a las rutas BFF de la captura y sondeo del avance).
+- `composition.server.ts`: casos de uso del servidor (Core, cookies, origen de la app) y si el simulador de captura está habilitado.
 
 Las URLs públicas siguen siendo `/onboarding/<token>`: son el contrato de la liga que llega por correo.
 Variables de entorno: `TERRAMODA_CORE_URL`, `ONBOARDING_APP_URL`, `IDENTITY_PROVIDER` y `NEXT_PUBLIC_INCODE_API_URL` (ver `.env.example`).

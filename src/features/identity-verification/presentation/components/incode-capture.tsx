@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
-import { finishCapture } from "../../infrastructure/api/capture.api";
+import { createCaptureServices } from "../../composition.client";
 import { IncodeProvider } from "../providers/incode.provider";
 import { VerificationView } from "../views/verification.view";
 
@@ -13,7 +13,7 @@ export function IncodeCapture() {
 
   const handleFinish = useCallback(
     async (interviewId: string) => {
-      await finishCapture(interviewId);
+      await createCaptureServices().finish(interviewId);
 
       router.replace("/onboarding");
     },

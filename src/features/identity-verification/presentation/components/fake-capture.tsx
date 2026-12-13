@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { createCaptureServices } from "../../composition.client";
 import type { VerificationStatus } from "../../domain/onboarding-session";
-import { simulateCapture } from "../../infrastructure/api/capture.api";
 
 const OPTIONS: ReadonlyArray<{
   readonly result: VerificationStatus;
@@ -27,7 +27,7 @@ export function FakeCapture() {
     setError(null);
 
     try {
-      await simulateCapture(result);
+      await createCaptureServices().simulate(result);
 
       router.replace("/onboarding");
     } catch {

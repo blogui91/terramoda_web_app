@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchHandoffLink } from "../../infrastructure/api/capture.api";
+import { createCaptureServices } from "../../composition.client";
 
 export type HandoffLinkState =
   | { readonly status: "loading" }
@@ -14,7 +14,8 @@ export function useHandoffLink(): HandoffLinkState {
   useEffect(() => {
     const controller = new AbortController();
 
-    fetchHandoffLink(controller.signal)
+    createCaptureServices()
+      .fetchHandoffLink(controller.signal)
       .then((url) => setState({ status: "ready", url }))
       .catch(() => {
         if (!controller.signal.aborted) setState({ status: "error" });

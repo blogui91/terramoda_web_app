@@ -61,9 +61,14 @@ export function createCompleteOnboardingUseCase(): CompleteOnboardingUseCase {
   );
 }
 
+// Solo desarrollo con IDENTITY_PROVIDER=fake; nunca en producción.
+export function isCaptureSimulatorEnabled(): boolean {
+  return isFakeCaptureEnabled();
+}
+
 // El simulador solo se puede construir con el adaptador falso habilitado.
 export function createSimulateCaptureUseCase(): SimulateCaptureUseCase {
-  if (!isFakeCaptureEnabled()) {
+  if (!isCaptureSimulatorEnabled()) {
     throw new Error("El simulador de captura no está habilitado");
   }
 

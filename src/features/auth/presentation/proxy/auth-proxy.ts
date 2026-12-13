@@ -2,8 +2,7 @@ import "server-only";
 
 import { type NextRequest, NextResponse } from "next/server";
 import type { SessionEndReason } from "../../application/dto/session-resolution";
-import { createResolveSessionUseCase } from "../../composition";
-import { ProxyCookieJar } from "../../infrastructure/cookies/proxy-cookie.jar";
+import { type RequestSession, resolveRequestSession } from "../../composition";
 
 const LOGIN_PATH = "/login";
 const PUBLIC_PATHS = [
@@ -27,34 +26,32 @@ function noStore(response: NextResponse): NextResponse {
 
 function redirectToLogin(
   request: NextRequest,
-  jar: ProxyCookieJar,
+  session: RequestSession,
   reason?: SessionEndReason,
 ): NextResponse {
   const url = new URL(LOGIN_PATH, request.url);
 
   if (reason) url.searchParams.set("notice", reason);
 
-  return noStore(jar.applyTo(NextResponse.redirect(url)));
+  return noStore(session.applyCookies(NextResponse.redirect(url)));
 }
 
 export async function authProxy(request: NextRequest): Promise<NextResponse> {
   if (isPublic(request.nextUrl.pathname)) return NextResponse.next();
 
-  const jar = new ProxyCookieJar(request);
-  const resolution = await createResolveSessionUseCase(
-    async () => jar,
-  ).execute();
+  const session = await resolveRequestSession(request);
+  const { resolution } = session;
 
   switch (resolution.kind) {
     case "authenticated":
-      return noStore(jar.applyTo(NextResponse.next()));
+      return noStore(session.applyCookies(NextResponse.next()));
     case "anonymous":
-      return redirectToLogin(request, jar);
+      return redirectToLogin(request, session);
     case "ended":
-      return redirectToLogin(request, jar, resolution.reason);
+      return redirectToLogin(request, session, resolution.reason);
     case "unavailable":
       return noStore(
-        jar.applyTo(
+        session.applyCookies(
           new NextResponse("Servicio no disponible. Intenta de nuevo.", {
             status: 503,
             headers: { "Retry-After": "5" },

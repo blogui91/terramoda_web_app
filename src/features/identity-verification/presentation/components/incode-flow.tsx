@@ -5,7 +5,7 @@ import type { FinishStatus } from "@incodetech/core/flow";
 import type { FlowConfig } from "@incodetech/web/flow";
 import { useEffect, useRef } from "react";
 
-import { incodeConfig } from "../../infrastructure/incode/incode.config";
+import { getIncodeLanguage } from "../../composition.client";
 
 type FlowElement = HTMLElement & {
   config: FlowConfig;
@@ -44,7 +44,7 @@ export function IncodeFlow({ token, onFinish, onError }: Props) {
 
       element.config = {
         token,
-        lang: incodeConfig.language,
+        lang: getIncodeLanguage(),
         enableHome: true,
       };
 

@@ -1,15 +1,17 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SessionResolution } from "../../application/dto/session-resolution";
+import type { RequestSession } from "../../composition";
 import type { CookieJar } from "../../infrastructure/cookies/cookie-jar";
 
 const composition = vi.hoisted(() => ({
-  createResolveSessionUseCase: vi.fn(),
+  resolveRequestSession: vi.fn(),
 }));
 
 vi.mock("../../composition", () => composition);
 
 import { AUTH_COOKIE } from "../../infrastructure/cookies/auth-cookies";
+import { ProxyCookieJar } from "../../infrastructure/cookies/proxy-cookie.jar";
 import { authProxy } from "./auth-proxy";
 
 function request(path: string, cookies = ""): NextRequest {
@@ -18,28 +20,29 @@ function request(path: string, cookies = ""): NextRequest {
   });
 }
 
+// Reproduce lo que hace la composición con el jar real del proxy: el caso de uso
+// escribe cookies en el jar y el proxy las copia a la respuesta que devuelve.
 function resolveWith(
   resolution: SessionResolution,
   sideEffect: (jar: CookieJar) => void = () => undefined,
 ) {
-  const execute = vi.fn(async () => resolution);
+  composition.resolveRequestSession.mockImplementation(
+    async (incoming: NextRequest): Promise<RequestSession> => {
+      const jar = new ProxyCookieJar(incoming);
 
-  composition.createResolveSessionUseCase.mockImplementation(
-    (getJar: () => Promise<CookieJar>) => ({
-      execute: async () => {
-        sideEffect(await getJar());
+      sideEffect(jar);
 
-        return execute();
-      },
-    }),
+      return {
+        resolution,
+        applyCookies: (response) => jar.applyTo(response),
+      };
+    },
   );
-
-  return execute;
 }
 
 describe("authProxy", () => {
   beforeEach(() => {
-    composition.createResolveSessionUseCase.mockReset();
+    composition.resolveRequestSession.mockReset();
   });
 
   it.each([
@@ -55,7 +58,7 @@ describe("authProxy", () => {
     const response = await authProxy(request(path));
 
     expect(response.headers.get("x-middleware-next")).toBe("1");
-    expect(composition.createResolveSessionUseCase).not.toHaveBeenCalled();
+    expect(composition.resolveRequestSession).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -71,7 +74,7 @@ describe("authProxy", () => {
     const response = await authProxy(request(path));
 
     expect(response.status).toBe(307);
-    expect(composition.createResolveSessionUseCase).toHaveBeenCalled();
+    expect(composition.resolveRequestSession).toHaveBeenCalled();
   });
 
   it("permite el acceso autenticado con Cache-Control privado y sin almacenamiento", async () => {

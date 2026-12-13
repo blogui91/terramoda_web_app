@@ -8,7 +8,15 @@ const composition = vi.hoisted(() => ({
   createOpenLinkUseCase: vi.fn(),
 }));
 
-vi.mock("../../composition.server", () => composition);
+// isCaptureSimulatorEnabled se deja real: las pruebas del simulador lo controlan
+// con NODE_ENV e IDENTITY_PROVIDER.
+vi.mock("../../composition.server", async () => {
+  const { isFakeCaptureEnabled } = await import(
+    "../../infrastructure/capture/capture-provider.config"
+  );
+
+  return { ...composition, isCaptureSimulatorEnabled: isFakeCaptureEnabled };
+});
 
 import { finishCaptureHandler } from "./finish-capture.handler";
 import { simulateCaptureHandler } from "./simulate-capture.handler";

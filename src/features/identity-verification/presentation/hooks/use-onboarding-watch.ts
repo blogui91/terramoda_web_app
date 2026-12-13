@@ -1,11 +1,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import {
-  type WatchEvent,
-  WatchOnboardingProgressUseCase,
-} from "../../application/use-cases/watch-onboarding-progress.use-case";
+import type { WatchEvent } from "../../application/use-cases/watch-onboarding-progress.use-case";
+import { createWatchOnboardingProgressUseCase } from "../../composition.client";
 import type { VerificationStatus } from "../../domain/onboarding-session";
-import { onboardingProgressSource } from "../../infrastructure/api/capture.api";
 
 const POLL_INTERVAL_MS = 3000;
 const MAX_WAIT_MS = 15 * 60 * 1000;
@@ -51,7 +48,7 @@ export function useOnboardingWatch(): OnboardingWatch {
       }
     }
 
-    void new WatchOnboardingProgressUseCase(onboardingProgressSource).execute(
+    void createWatchOnboardingProgressUseCase().execute(
       { intervalMs: POLL_INTERVAL_MS, maxMs: MAX_WAIT_MS },
       handle,
       controller.signal,

@@ -2,8 +2,10 @@ import "server-only";
 
 import { z } from "zod";
 import type { FinishCaptureOutcome } from "../../application/dto/capture-outcomes";
-import { createSimulateCaptureUseCase } from "../../composition.server";
-import { isFakeCaptureEnabled } from "../../infrastructure/capture/capture-provider.config";
+import {
+  createSimulateCaptureUseCase,
+  isCaptureSimulatorEnabled,
+} from "../../composition.server";
 import { errorResponse, noStoreJson, repositoryFailure } from "./responses";
 import { isSameOrigin } from "./same-origin";
 
@@ -16,7 +18,7 @@ const bodySchema = z.object({
 export async function simulateCaptureHandler(
   request: Request,
 ): Promise<Response> {
-  if (!isFakeCaptureEnabled()) return new Response(null, { status: 404 });
+  if (!isCaptureSimulatorEnabled()) return new Response(null, { status: 404 });
 
   if (!isSameOrigin(request)) return errorResponse("forbidden");
 
