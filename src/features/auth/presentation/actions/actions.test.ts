@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AuthGatewayError } from "../../application/errors/auth-gateway-error";
+import { AuthRepositoryError } from "../../application/errors/auth-repository.error";
 
 class RedirectSignal extends Error {
   constructor(readonly location: string) {
@@ -121,10 +121,12 @@ describe("loginAction", () => {
     await expect(loginAction(null, form(valid))).resolves.toEqual(outcome);
   });
 
-  it("devuelve unavailable y registra solo nombre y mensaje cuando falla el gateway", async () => {
+  it("devuelve unavailable y registra solo nombre y mensaje cuando falla el repositorio", async () => {
     useCaseFailingWith(
       composition.createLoginUseCase,
-      new AuthGatewayError("caído", { cause: new Error("detalle-sensible") }),
+      new AuthRepositoryError("caído", {
+        cause: new Error("detalle-sensible"),
+      }),
     );
 
     const result = await loginAction(null, form(valid));
@@ -143,7 +145,7 @@ describe("loginAction", () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
     useCaseFailingWith(
       composition.createLoginUseCase,
-      new AuthGatewayError("caído", { cause: new Error("detalle") }),
+      new AuthRepositoryError("caído", { cause: new Error("detalle") }),
     );
 
     await loginAction(null, form(valid));
@@ -201,10 +203,10 @@ describe("verifyMfaAction", () => {
     ).resolves.toEqual(outcome);
   });
 
-  it("devuelve unavailable cuando falla el gateway", async () => {
+  it("devuelve unavailable cuando falla el repositorio", async () => {
     useCaseFailingWith(
       composition.createVerifyMfaUseCase,
-      new AuthGatewayError("caído"),
+      new AuthRepositoryError("caído"),
     );
 
     await expect(
@@ -290,10 +292,10 @@ describe("changePasswordAction", () => {
     );
   });
 
-  it("devuelve unavailable cuando falla el gateway", async () => {
+  it("devuelve unavailable cuando falla el repositorio", async () => {
     useCaseFailingWith(
       composition.createChangePasswordUseCase,
-      new AuthGatewayError("caído"),
+      new AuthRepositoryError("caído"),
     );
 
     await expect(changePasswordAction(null, form(valid))).resolves.toEqual({

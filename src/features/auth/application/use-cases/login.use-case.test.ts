@@ -3,12 +3,12 @@ import {
   aChallenge,
   aPasswordChangeSession,
   aSession,
-  createGatewayMock,
+  createRepositoryMock,
   FixedDeviceStore,
   InMemorySessionStore,
   NOW,
 } from "../../test-support/fakes";
-import { AuthGatewayError } from "../errors/auth-gateway-error";
+import { AuthRepositoryError } from "../errors/auth-repository.error";
 import { LoginUseCase } from "./login.use-case";
 
 const credentials = {
@@ -18,14 +18,14 @@ const credentials = {
 } as const;
 
 function setup() {
-  const gateway = createGatewayMock();
+  const repository = createRepositoryMock();
   const sessions = new InMemorySessionStore();
   const devices = new FixedDeviceStore("device-42");
 
   return {
-    gateway,
+    repository,
     sessions,
-    useCase: new LoginUseCase(gateway, sessions, devices),
+    useCase: new LoginUseCase(repository, sessions, devices),
   };
 }
 
@@ -39,18 +39,18 @@ describe("LoginUseCase", () => {
     vi.useRealTimers();
   });
 
-  it("envía las credenciales y el dispositivo del navegador al gateway", async () => {
-    const { gateway, useCase } = setup();
-    gateway.login.mockResolvedValue({ kind: "invalid-credentials" });
+  it("envía las credenciales y el dispositivo del navegador al repositorio", async () => {
+    const { repository, useCase } = setup();
+    repository.login.mockResolvedValue({ kind: "invalid-credentials" });
 
     await useCase.execute(credentials);
 
-    expect(gateway.login).toHaveBeenCalledWith(credentials, "device-42");
+    expect(repository.login).toHaveBeenCalledWith(credentials, "device-42");
   });
 
   it("guarda la sesión con el reloj de actividad iniciado ahora", async () => {
-    const { gateway, sessions, useCase } = setup();
-    gateway.login.mockResolvedValue({
+    const { repository, sessions, useCase } = setup();
+    repository.login.mockResolvedValue({
       kind: "authenticated",
       session: aSession({ role: "admin" }),
     });
@@ -64,8 +64,8 @@ describe("LoginUseCase", () => {
   });
 
   it("nunca devuelve tokens a la capa de presentación", async () => {
-    const { gateway, useCase } = setup();
-    gateway.login.mockResolvedValue({
+    const { repository, useCase } = setup();
+    repository.login.mockResolvedValue({
       kind: "authenticated",
       session: aSession(),
     });
@@ -78,8 +78,8 @@ describe("LoginUseCase", () => {
   });
 
   it("guarda el reto MFA sin crear sesión", async () => {
-    const { gateway, sessions, useCase } = setup();
-    gateway.login.mockResolvedValue({
+    const { repository, sessions, useCase } = setup();
+    repository.login.mockResolvedValue({
       kind: "mfa-required",
       challenge: aChallenge(),
     });
@@ -94,8 +94,8 @@ describe("LoginUseCase", () => {
   });
 
   it("guarda la sesión restringida cuando la contraseña es temporal", async () => {
-    const { gateway, sessions, useCase } = setup();
-    gateway.login.mockResolvedValue({
+    const { repository, sessions, useCase } = setup();
+    repository.login.mockResolvedValue({
       kind: "password-change-required",
       session: aPasswordChangeSession(),
     });
@@ -113,8 +113,8 @@ describe("LoginUseCase", () => {
     { kind: "locked" },
     { kind: "rate-limited", retryAfterSeconds: 30 },
   ] as const)("no guarda nada cuando el resultado es $kind", async (result) => {
-    const { gateway, sessions, useCase } = setup();
-    gateway.login.mockResolvedValue(result);
+    const { repository, sessions, useCase } = setup();
+    repository.login.mockResolvedValue(result);
 
     const outcome = await useCase.execute(credentials);
 
@@ -122,12 +122,12 @@ describe("LoginUseCase", () => {
     expect(sessions.operations).toEqual([]);
   });
 
-  it("propaga los errores del gateway sin guardar nada", async () => {
-    const { gateway, sessions, useCase } = setup();
-    gateway.login.mockRejectedValue(new AuthGatewayError("caído"));
+  it("propaga los errores del repositorio sin guardar nada", async () => {
+    const { repository, sessions, useCase } = setup();
+    repository.login.mockRejectedValue(new AuthRepositoryError("caído"));
 
     await expect(useCase.execute(credentials)).rejects.toBeInstanceOf(
-      AuthGatewayError,
+      AuthRepositoryError,
     );
     expect(sessions.operations).toEqual([]);
   });

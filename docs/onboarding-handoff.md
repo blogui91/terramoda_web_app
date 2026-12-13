@@ -20,8 +20,8 @@ Pantallas de error: `/onboarding/invalid-link`, `/onboarding/expired-link`, `/on
 | Capa | Qué contiene |
 | --- | --- |
 | `domain/` | Tipos puros: sesión, resultados de captura/alta, `additional-data.ts`, `link-token.ts`. |
-| `application/` | Puertos (`onboarding-gateway`, `link-token-store`, `capture-simulator`), casos de uso, DTOs, error `OnboardingGatewayError`. |
-| `infrastructure/terramoda-core/` | Adaptador HTTP de Core: `*.gateway.ts`, `*.http.ts`, `*.schemas.ts` (zod), `*.mapper.ts`, `*.config.ts`, simulador de captura. |
+| `application/` | Puertos (`onboarding.repository`, `link-token.store`, `capture.simulator`), casos de uso, DTOs, error `OnboardingRepositoryError`. |
+| `infrastructure/terramoda-core/` | Adaptador HTTP de Core: `*.repository.ts`, `*.http.ts`, `*.schemas.ts` (zod), `*.mapper.ts`, `*.config.ts`, simulador de captura. |
 | `infrastructure/cookies/` | Cookie `tm_onboarding` (`__Host-` y Secure en producción, HttpOnly, SameSite=Lax, 2 h). |
 | `infrastructure/capture/` | `getCaptureProvider()` / `isFakeCaptureEnabled()`. |
 | `presentation/` | Handlers de las rutas BFF, `session/` (destinos y guardias), esquema del formulario, Server Action, componentes. |
@@ -44,7 +44,7 @@ Rutas: `src/app/(public)/onboarding/**` (páginas) y `src/app/api/onboarding/cap
 
 Ligas de demostración: `demo-valid-001`, `demo-valid-002`, `demo-expired-001`. `POST /__dev/reset` restablece el Core simulado.
 
-Cualquier estado distinto a los listados lanza `OnboardingGatewayError` (la UI muestra "servicio no disponible"; el log lleva solo nombre y mensaje, **nunca** el token ni la contraseña).
+Cualquier estado distinto a los listados lanza `OnboardingRepositoryError` (la UI muestra "servicio no disponible"; el log lleva solo nombre y mensaje, **nunca** el token ni la contraseña).
 
 ## 4. Datos adicionales: son hipotéticos
 
@@ -65,7 +65,7 @@ Los tests de cada archivo fallarán señalando lo que falte.
 | URL de Core | `TERRAMODA_CORE_URL` |
 | Prefijo `/api/v1` | `apiPath` en `terramoda-core.http.ts` (único lugar) |
 | Forma de las respuestas/errores | `terramoda-core.schemas.ts` y `terramoda-core.mapper.ts` |
-| Mapeo de estados HTTP | `terramoda-core-onboarding.gateway.ts` |
+| Mapeo de estados HTTP | `terramoda-core-onboarding.repository.ts` |
 | Incode real | `IDENTITY_PROVIDER=incode` + `NEXT_PUBLIC_INCODE_API_URL`, `INCODE_API_KEY`, `INCODE_CONFIGURATION_ID` (ver `.env.example`) |
 | Canal del correo/SMS | fuera de la web; solo debe apuntar a `/onboarding/<token>` |
 

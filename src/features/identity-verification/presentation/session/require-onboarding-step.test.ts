@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { OnboardingGatewayError } from "../../application/errors/onboarding-gateway-error";
+import { OnboardingRepositoryError } from "../../application/errors/onboarding-repository.error";
 import { aSession } from "../../test-support/fakes";
 
 class RedirectSignal extends Error {
@@ -79,7 +79,7 @@ describe("resolveOnboardingDestination", () => {
   });
 
   it("devuelve servicio no disponible cuando Core falla", async () => {
-    stateFailing(new OnboardingGatewayError("caído"));
+    stateFailing(new OnboardingRepositoryError("caído"));
 
     await expect(resolveOnboardingDestination()).resolves.toBe(
       "/onboarding/unavailable",
@@ -126,7 +126,7 @@ describe("requireOnboardingStep", () => {
   });
 
   it("redirige a servicio no disponible cuando Core falla", async () => {
-    stateFailing(new OnboardingGatewayError("caído"));
+    stateFailing(new OnboardingRepositoryError("caído"));
 
     await expect(redirectOf(requireOnboardingStep("capture"))).resolves.toBe(
       "/onboarding/unavailable",

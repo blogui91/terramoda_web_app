@@ -1,7 +1,7 @@
 import "client-only";
 
 import { z } from "zod";
-import type { OnboardingProgressSource } from "../../application/ports/onboarding-progress-source";
+import type { OnboardingProgressSource } from "../../application/ports/onboarding-progress.source";
 import type { VerificationStatus } from "../../domain/onboarding-session";
 import { interpretProgressResponse } from "./onboarding-progress.mapper";
 

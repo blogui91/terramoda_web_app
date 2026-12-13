@@ -1,7 +1,7 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
-import type { DeviceStore } from "../../application/ports/device-store";
+import type { DeviceStore } from "../../application/ports/device.store";
 import { AUTH_COOKIE, baseCookieOptions } from "./auth-cookies";
 import type { CookieJar } from "./cookie-jar";
 

@@ -2,7 +2,7 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 import type { OnboardingState } from "../../application/dto/onboarding-state";
-import { OnboardingGatewayError } from "../../application/errors/onboarding-gateway-error";
+import { OnboardingRepositoryError } from "../../application/errors/onboarding-repository.error";
 import { createReadOnboardingStateUseCase } from "../../composition.server";
 import type {
   OnboardingSession,
@@ -14,7 +14,7 @@ async function readState(): Promise<OnboardingState | null> {
   try {
     return await createReadOnboardingStateUseCase().execute();
   } catch (error) {
-    if (error instanceof OnboardingGatewayError) {
+    if (error instanceof OnboardingRepositoryError) {
       console.error(`[onboarding] ${error.name}: ${error.message}`);
 
       return null;

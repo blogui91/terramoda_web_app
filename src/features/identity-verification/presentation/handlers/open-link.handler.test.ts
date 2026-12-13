@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { OnboardingGatewayError } from "../../application/errors/onboarding-gateway-error";
+import { OnboardingRepositoryError } from "../../application/errors/onboarding-repository.error";
 import { aSession } from "../../test-support/fakes";
 
 const composition = vi.hoisted(() => ({ createOpenLinkUseCase: vi.fn() }));
@@ -77,7 +77,9 @@ describe("openLinkHandler", () => {
 
   it("redirige a la pantalla de servicio no disponible cuando Core falla, y no registra el token", async () => {
     composition.createOpenLinkUseCase.mockReturnValue({
-      execute: vi.fn().mockRejectedValue(new OnboardingGatewayError("caído")),
+      execute: vi
+        .fn()
+        .mockRejectedValue(new OnboardingRepositoryError("caído")),
     });
 
     const response = await openLinkHandler(REQUEST, "liga-secreta");

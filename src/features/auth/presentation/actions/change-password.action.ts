@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { ChangePasswordOutcome } from "../../application/dto/change-password-outcome";
-import { AuthGatewayError } from "../../application/errors/auth-gateway-error";
+import { AuthRepositoryError } from "../../application/errors/auth-repository.error";
 import { createChangePasswordUseCase } from "../../composition";
 import { changePasswordInputSchema } from "../schemas/change-password.schema";
 
@@ -42,7 +42,7 @@ export async function changePasswordAction(
       parsed.data.newPassword,
     );
   } catch (error) {
-    if (error instanceof AuthGatewayError) {
+    if (error instanceof AuthRepositoryError) {
       console.error(`[auth] ${error.name}: ${error.message}`);
 
       return { kind: "unavailable" };

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { OnboardingGatewayError } from "../../application/errors/onboarding-gateway-error";
-import { TerramodaCoreOnboardingGateway } from "./terramoda-core-onboarding.gateway";
+import { OnboardingRepositoryError } from "../../application/errors/onboarding-repository.error";
+import { TerramodaCoreOnboardingRepository } from "./terramoda-core-onboarding.repository";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -52,8 +52,8 @@ async function failureOf(promise: Promise<unknown>): Promise<Error> {
   return error;
 }
 
-describe("TerramodaCoreOnboardingGateway", () => {
-  const gateway = new TerramodaCoreOnboardingGateway();
+describe("TerramodaCoreOnboardingRepository", () => {
+  const repository = new TerramodaCoreOnboardingRepository();
 
   describe("acceptConsent", () => {
     beforeEach(() => {
@@ -70,7 +70,7 @@ describe("TerramodaCoreOnboardingGateway", () => {
     it("hace un POST con el token a onboarding/consent", async () => {
       fetchMock.mockResolvedValue(reply(200, {}));
 
-      await gateway.acceptConsent(TOKEN);
+      await repository.acceptConsent(TOKEN);
       const request = lastRequest();
 
       expect(request.url).toBe(`${BASE}/api/v1/onboarding/consent`);
@@ -90,7 +90,7 @@ describe("TerramodaCoreOnboardingGateway", () => {
         status === 204 ? new Response(null, { status }) : reply(status, {}),
       );
 
-      await expect(gateway.acceptConsent(TOKEN)).resolves.toEqual(expected);
+      await expect(repository.acceptConsent(TOKEN)).resolves.toEqual(expected);
     });
 
     it.each([
@@ -99,9 +99,9 @@ describe("TerramodaCoreOnboardingGateway", () => {
     ])("falla con un error de la pasarela (%s) sin incluir el token", async (_name, respond) => {
       fetchMock.mockImplementation(async () => respond());
 
-      const error = await failureOf(gateway.acceptConsent(TOKEN));
+      const error = await failureOf(repository.acceptConsent(TOKEN));
 
-      expect(error).toBeInstanceOf(OnboardingGatewayError);
+      expect(error).toBeInstanceOf(OnboardingRepositoryError);
       expect(error.message).not.toContain(TOKEN);
     });
   });
@@ -121,7 +121,7 @@ describe("TerramodaCoreOnboardingGateway", () => {
     it("devuelve la sesión traducida a nuestro dominio cuando la liga es válida", async () => {
       fetchMock.mockResolvedValue(reply(200, coreBody));
 
-      await expect(gateway.lookupLink(TOKEN)).resolves.toEqual({
+      await expect(repository.lookupLink(TOKEN)).resolves.toEqual({
         kind: "valid",
         session: {
           fullName: "Beatriz Pinzón Solano",
@@ -146,7 +146,7 @@ describe("TerramodaCoreOnboardingGateway", () => {
         }),
       );
 
-      await expect(gateway.lookupLink(TOKEN)).resolves.toEqual({
+      await expect(repository.lookupLink(TOKEN)).resolves.toEqual({
         kind: "valid",
         session: {
           fullName: "Beatriz Pinzón Solano",
@@ -161,7 +161,7 @@ describe("TerramodaCoreOnboardingGateway", () => {
     it("hace un GET a la ruta de sesión sin cuerpo, sin caché y con tiempo límite", async () => {
       fetchMock.mockResolvedValue(reply(200, coreBody));
 
-      await gateway.lookupLink(TOKEN);
+      await repository.lookupLink(TOKEN);
       const request = lastRequest();
 
       expect(request.url).toBe(`${BASE}/api/v1/onboarding/session/${TOKEN}`);
@@ -176,7 +176,7 @@ describe("TerramodaCoreOnboardingGateway", () => {
       vi.stubEnv("TERRAMODA_CORE_URL", `${BASE}/`);
       fetchMock.mockResolvedValue(reply(200, coreBody));
 
-      await gateway.lookupLink(TOKEN);
+      await repository.lookupLink(TOKEN);
 
       expect(lastRequest().url).toBe(
         `${BASE}/api/v1/onboarding/session/${TOKEN}`,
@@ -186,7 +186,7 @@ describe("TerramodaCoreOnboardingGateway", () => {
     it("devuelve not-found cuando Core no conoce la liga", async () => {
       fetchMock.mockResolvedValue(reply(404));
 
-      await expect(gateway.lookupLink(TOKEN)).resolves.toEqual({
+      await expect(repository.lookupLink(TOKEN)).resolves.toEqual({
         kind: "not-found",
       });
     });
@@ -194,7 +194,7 @@ describe("TerramodaCoreOnboardingGateway", () => {
     it("devuelve expired cuando la liga venció", async () => {
       fetchMock.mockResolvedValue(reply(410));
 
-      await expect(gateway.lookupLink(TOKEN)).resolves.toEqual({
+      await expect(repository.lookupLink(TOKEN)).resolves.toEqual({
         kind: "expired",
       });
     });
@@ -208,7 +208,7 @@ describe("TerramodaCoreOnboardingGateway", () => {
     ])("codifica el token %j para que no pueda cambiar la ruta", async (token, encoded) => {
       fetchMock.mockResolvedValue(reply(404));
 
-      await gateway.lookupLink(token);
+      await repository.lookupLink(token);
 
       expect(lastRequest().url).toBe(
         `${BASE}/api/v1/onboarding/session/${encoded}`,
@@ -217,36 +217,36 @@ describe("TerramodaCoreOnboardingGateway", () => {
 
     it.each([
       400, 401, 403, 429, 500, 502, 503,
-    ])("lanza OnboardingGatewayError con el código cuando Core responde %i", async (status) => {
+    ])("lanza OnboardingRepositoryError con el código cuando Core responde %i", async (status) => {
       fetchMock.mockResolvedValue(reply(status));
 
-      const error = await failureOf(gateway.lookupLink(TOKEN));
+      const error = await failureOf(repository.lookupLink(TOKEN));
 
-      expect(error).toBeInstanceOf(OnboardingGatewayError);
-      expect(error.name).toBe("OnboardingGatewayError");
+      expect(error).toBeInstanceOf(OnboardingRepositoryError);
+      expect(error.name).toBe("OnboardingRepositoryError");
       expect(error.message).toContain(String(status));
     });
 
-    it("lanza OnboardingGatewayError conservando la causa cuando falla la red", async () => {
+    it("lanza OnboardingRepositoryError conservando la causa cuando falla la red", async () => {
       const cause = new TypeError("fetch failed");
       fetchMock.mockRejectedValue(cause);
 
-      const error = await failureOf(gateway.lookupLink(TOKEN));
+      const error = await failureOf(repository.lookupLink(TOKEN));
 
-      expect(error).toBeInstanceOf(OnboardingGatewayError);
+      expect(error).toBeInstanceOf(OnboardingRepositoryError);
       expect(error.cause).toBe(cause);
     });
 
-    it("lanza OnboardingGatewayError cuando la respuesta 200 no es JSON", async () => {
+    it("lanza OnboardingRepositoryError cuando la respuesta 200 no es JSON", async () => {
       fetchMock.mockResolvedValue(new Response("<html>", { status: 200 }));
 
-      const error = await failureOf(gateway.lookupLink(TOKEN));
+      const error = await failureOf(repository.lookupLink(TOKEN));
 
-      expect(error).toBeInstanceOf(OnboardingGatewayError);
+      expect(error).toBeInstanceOf(OnboardingRepositoryError);
       expect(error.message).toContain("no es JSON");
     });
 
-    it("lanza OnboardingGatewayError y nombra solo los campos inválidos, no sus valores", async () => {
+    it("lanza OnboardingRepositoryError y nombra solo los campos inválidos, no sus valores", async () => {
       fetchMock.mockResolvedValue(
         reply(200, {
           ...coreBody,
@@ -254,9 +254,9 @@ describe("TerramodaCoreOnboardingGateway", () => {
         }),
       );
 
-      const error = await failureOf(gateway.lookupLink(TOKEN));
+      const error = await failureOf(repository.lookupLink(TOKEN));
 
-      expect(error).toBeInstanceOf(OnboardingGatewayError);
+      expect(error).toBeInstanceOf(OnboardingRepositoryError);
       expect(error.message).toContain("next_step");
       expect(error.message).not.toContain("valor-secreto-inesperado");
     });
@@ -273,7 +273,7 @@ describe("TerramodaCoreOnboardingGateway", () => {
       const secret = "token-secreto-de-la-liga";
       fetchMock.mockImplementation(async () => respond());
 
-      const error = await failureOf(gateway.lookupLink(secret));
+      const error = await failureOf(repository.lookupLink(secret));
 
       expect(error.message).not.toContain(secret);
     });
@@ -281,7 +281,7 @@ describe("TerramodaCoreOnboardingGateway", () => {
     it("falla cerrada sin llamar a Core cuando falta la configuración", async () => {
       vi.stubEnv("TERRAMODA_CORE_URL", undefined);
 
-      await expect(gateway.lookupLink(TOKEN)).rejects.toThrow();
+      await expect(repository.lookupLink(TOKEN)).rejects.toThrow();
       expect(fetchMock).not.toHaveBeenCalled();
     });
   });

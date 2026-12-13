@@ -2,9 +2,9 @@ import { createHash } from "node:crypto";
 import "server-only";
 
 import type {
-  AuthGateway,
+  AuthRepository,
   LoginCredentials,
-} from "../../application/ports/auth-gateway";
+} from "../../application/ports/auth.repository";
 import type { ChangePasswordResult } from "../../domain/change-password-result";
 import type { LoginResult } from "../../domain/login-result";
 import type { MfaVerifyResult } from "../../domain/mfa-verify-result";
@@ -37,8 +37,8 @@ function sweep(now: number): void {
   }
 }
 
-export class SingleFlightAuthGateway implements AuthGateway {
-  constructor(private readonly inner: AuthGateway) {}
+export class SingleFlightAuthRepository implements AuthRepository {
+  constructor(private readonly inner: AuthRepository) {}
 
   login(credentials: LoginCredentials, deviceId: string): Promise<LoginResult> {
     return this.inner.login(credentials, deviceId);

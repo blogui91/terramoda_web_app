@@ -7,7 +7,7 @@ import type { CompleteOnboardingResult } from "../../domain/complete-onboarding-
 import type { AcceptConsentResult } from "../../domain/consent-result";
 import type { LinkLookupResult } from "../../domain/link-lookup-result";
 
-export interface OnboardingGateway {
+export interface OnboardingRepository {
   lookupLink(linkToken: string): Promise<LinkLookupResult>;
   // Core guarda la aceptación del aviso de privacidad (idempotente).
   acceptConsent(linkToken: string): Promise<AcceptConsentResult>;

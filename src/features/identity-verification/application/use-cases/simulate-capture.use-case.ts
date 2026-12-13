@@ -1,7 +1,7 @@
 import type { VerificationStatus } from "../../domain/onboarding-session";
 import type { FinishCaptureOutcome } from "../dto/capture-outcomes";
-import type { CaptureSimulator } from "../ports/capture-simulator";
-import type { LinkTokenStore } from "../ports/link-token-store";
+import type { CaptureSimulator } from "../ports/capture.simulator";
+import type { LinkTokenStore } from "../ports/link-token.store";
 
 export class SimulateCaptureUseCase {
   constructor(

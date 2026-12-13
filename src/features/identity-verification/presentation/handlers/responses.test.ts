@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { OnboardingGatewayError } from "../../application/errors/onboarding-gateway-error";
-import { errorResponse, gatewayFailure, noStoreJson } from "./responses";
+import { OnboardingRepositoryError } from "../../application/errors/onboarding-repository.error";
+import { errorResponse, noStoreJson, repositoryFailure } from "./responses";
 
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -38,10 +38,10 @@ describe("errorResponse", () => {
   });
 });
 
-describe("gatewayFailure", () => {
+describe("repositoryFailure", () => {
   it("responde 502 con un mensaje fijo, sin detalles del error", async () => {
-    const response = gatewayFailure(
-      new OnboardingGatewayError("detalle interno sensible"),
+    const response = repositoryFailure(
+      new OnboardingRepositoryError("detalle interno sensible"),
     );
 
     expect(response.status).toBe(502);
@@ -53,16 +53,16 @@ describe("gatewayFailure", () => {
   });
 
   it("registra solo el nombre y el mensaje del error", () => {
-    gatewayFailure(new OnboardingGatewayError("falló"));
+    repositoryFailure(new OnboardingRepositoryError("falló"));
 
     expect(console.error).toHaveBeenCalledWith(
-      "[onboarding] OnboardingGatewayError: falló",
+      "[onboarding] OnboardingRepositoryError: falló",
     );
   });
 
   it("vuelve a lanzar cualquier otro error, que es un bug", () => {
     const bug = new TypeError("bug");
 
-    expect(() => gatewayFailure(bug)).toThrow(bug);
+    expect(() => repositoryFailure(bug)).toThrow(bug);
   });
 });

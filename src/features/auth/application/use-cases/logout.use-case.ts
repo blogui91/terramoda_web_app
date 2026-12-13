@@ -1,10 +1,10 @@
-import { AuthGatewayError } from "../errors/auth-gateway-error";
-import type { AuthGateway } from "../ports/auth-gateway";
-import type { SessionStore } from "../ports/session-store";
+import { AuthRepositoryError } from "../errors/auth-repository.error";
+import type { AuthRepository } from "../ports/auth.repository";
+import type { SessionStore } from "../ports/session.store";
 
 export class LogoutUseCase {
   constructor(
-    private readonly gateway: AuthGateway,
+    private readonly repository: AuthRepository,
     private readonly sessions: SessionStore,
   ) {}
 
@@ -12,9 +12,9 @@ export class LogoutUseCase {
     const { refreshToken } = await this.sessions.read();
 
     try {
-      if (refreshToken) await this.gateway.logout(refreshToken);
+      if (refreshToken) await this.repository.logout(refreshToken);
     } catch (error) {
-      if (!(error instanceof AuthGatewayError)) throw error;
+      if (!(error instanceof AuthRepositoryError)) throw error;
 
       console.error(`[auth] ${error.name} ${error.message}`);
     } finally {

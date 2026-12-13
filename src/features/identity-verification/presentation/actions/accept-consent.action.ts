@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { OnboardingGatewayError } from "../../application/errors/onboarding-gateway-error";
+import { OnboardingRepositoryError } from "../../application/errors/onboarding-repository.error";
 import { createAcceptConsentUseCase } from "../../composition.server";
 import {
   EXPIRED_LINK_PATH,
@@ -26,7 +26,7 @@ export async function acceptConsentAction(
   try {
     outcome = await createAcceptConsentUseCase().execute();
   } catch (error) {
-    if (error instanceof OnboardingGatewayError) {
+    if (error instanceof OnboardingRepositoryError) {
       console.error(`[onboarding] ${error.name}: ${error.message}`);
 
       return { kind: "unavailable" };

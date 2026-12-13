@@ -4,7 +4,7 @@ import { createRemoteJWKSet, errors, jwtVerify } from "jose";
 import type {
   TokenVerification,
   TokenVerifier,
-} from "../../application/ports/token-verifier";
+} from "../../application/ports/token.verifier";
 import { ROLES, type Role } from "../../domain/role";
 import { getEcomodaConfig } from "./ecomoda.config";
 

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ProgressReadResult } from "../dto/onboarding-progress";
-import type { OnboardingProgressSource } from "../ports/onboarding-progress-source";
+import type { OnboardingProgressSource } from "../ports/onboarding-progress.source";
 import {
   type WatchEvent,
   WatchOnboardingProgressUseCase,

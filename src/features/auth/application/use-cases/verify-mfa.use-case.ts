@@ -1,12 +1,12 @@
 import { startActivity } from "../../domain/session-activity";
 import type { MfaOutcome } from "../dto/mfa-outcome";
-import type { AuthGateway } from "../ports/auth-gateway";
-import type { DeviceStore } from "../ports/device-store";
-import type { SessionStore } from "../ports/session-store";
+import type { AuthRepository } from "../ports/auth.repository";
+import type { DeviceStore } from "../ports/device.store";
+import type { SessionStore } from "../ports/session.store";
 
 export class VerifyMfaUseCase {
   constructor(
-    private readonly gateway: AuthGateway,
+    private readonly repository: AuthRepository,
     private readonly sessions: SessionStore,
     private readonly devices: DeviceStore,
   ) {}
@@ -17,7 +17,11 @@ export class VerifyMfaUseCase {
     if (!challengeToken) return { kind: "no-challenge" };
 
     const deviceId = await this.devices.getOrCreateDeviceId();
-    const result = await this.gateway.verifyMfa(challengeToken, code, deviceId);
+    const result = await this.repository.verifyMfa(
+      challengeToken,
+      code,
+      deviceId,
+    );
 
     switch (result.kind) {
       case "authenticated":

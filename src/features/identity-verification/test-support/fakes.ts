@@ -1,7 +1,7 @@
 import { vi } from "vitest";
-import type { CaptureSimulator } from "../application/ports/capture-simulator";
-import type { LinkTokenStore } from "../application/ports/link-token-store";
-import type { OnboardingGateway } from "../application/ports/onboarding-gateway";
+import type { CaptureSimulator } from "../application/ports/capture.simulator";
+import type { LinkTokenStore } from "../application/ports/link-token.store";
+import type { OnboardingRepository } from "../application/ports/onboarding.repository";
 import type { CompleteOnboardingInput } from "../domain/additional-data";
 import type { OnboardingSession } from "../domain/onboarding-session";
 import type {
@@ -48,14 +48,14 @@ export function aCompleteInput(
   };
 }
 
-export function createGatewayMock() {
+export function createRepositoryMock() {
   return {
-    lookupLink: vi.fn<OnboardingGateway["lookupLink"]>(),
-    acceptConsent: vi.fn<OnboardingGateway["acceptConsent"]>(),
-    startCapture: vi.fn<OnboardingGateway["startCapture"]>(),
-    finishCapture: vi.fn<OnboardingGateway["finishCapture"]>(),
-    complete: vi.fn<OnboardingGateway["complete"]>(),
-  } satisfies OnboardingGateway;
+    lookupLink: vi.fn<OnboardingRepository["lookupLink"]>(),
+    acceptConsent: vi.fn<OnboardingRepository["acceptConsent"]>(),
+    startCapture: vi.fn<OnboardingRepository["startCapture"]>(),
+    finishCapture: vi.fn<OnboardingRepository["finishCapture"]>(),
+    complete: vi.fn<OnboardingRepository["complete"]>(),
+  } satisfies OnboardingRepository;
 }
 
 export function createSimulatorMock() {

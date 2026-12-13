@@ -1,28 +1,28 @@
 import { describe, expect, it } from "vitest";
 import {
   aSession,
-  createGatewayMock,
+  createRepositoryMock,
   InMemoryLinkTokenStore,
   LINK_TOKEN,
 } from "../../test-support/fakes";
-import { OnboardingGatewayError } from "../errors/onboarding-gateway-error";
+import { OnboardingRepositoryError } from "../errors/onboarding-repository.error";
 import { OpenLinkUseCase } from "./open-link.use-case";
 
 function setup(existingToken: string | null = null) {
-  const gateway = createGatewayMock();
+  const repository = createRepositoryMock();
   const links = new InMemoryLinkTokenStore(existingToken);
 
-  return { gateway, links, useCase: new OpenLinkUseCase(gateway, links) };
+  return { repository, links, useCase: new OpenLinkUseCase(repository, links) };
 }
 
 describe("OpenLinkUseCase", () => {
   it("guarda el token y devuelve la sesión cuando la liga es válida", async () => {
-    const { gateway, links, useCase } = setup();
+    const { repository, links, useCase } = setup();
     const valid = { kind: "valid", session: aSession() } as const;
-    gateway.lookupLink.mockResolvedValue(valid);
+    repository.lookupLink.mockResolvedValue(valid);
 
     await expect(useCase.execute(LINK_TOKEN)).resolves.toBe(valid);
-    expect(gateway.lookupLink).toHaveBeenCalledWith(LINK_TOKEN);
+    expect(repository.lookupLink).toHaveBeenCalledWith(LINK_TOKEN);
     expect(links.saved).toEqual([LINK_TOKEN]);
   });
 
@@ -30,16 +30,16 @@ describe("OpenLinkUseCase", () => {
     { kind: "not-found" },
     { kind: "expired" },
   ] as const)("no guarda nada cuando la liga es %j", async (result) => {
-    const { gateway, links, useCase } = setup();
-    gateway.lookupLink.mockResolvedValue(result);
+    const { repository, links, useCase } = setup();
+    repository.lookupLink.mockResolvedValue(result);
 
     await expect(useCase.execute(LINK_TOKEN)).resolves.toEqual(result);
     expect(links.saved).toEqual([]);
   });
 
   it("conserva la cookie vigente cuando se abre una liga vencida o desconocida", async () => {
-    const { gateway, links, useCase } = setup("liga-vigente");
-    gateway.lookupLink.mockResolvedValue({ kind: "expired" });
+    const { repository, links, useCase } = setup("liga-vigente");
+    repository.lookupLink.mockResolvedValue({ kind: "expired" });
 
     await useCase.execute("liga-vieja");
 
@@ -48,8 +48,8 @@ describe("OpenLinkUseCase", () => {
   });
 
   it("una liga válida reemplaza a la anterior", async () => {
-    const { gateway, links, useCase } = setup("liga-anterior");
-    gateway.lookupLink.mockResolvedValue({
+    const { repository, links, useCase } = setup("liga-anterior");
+    repository.lookupLink.mockResolvedValue({
       kind: "valid",
       session: aSession(),
     });
@@ -64,21 +64,23 @@ describe("OpenLinkUseCase", () => {
     ["solo espacios", "   "],
     ["demasiado largo", "a".repeat(513)],
   ])("trata un token %s como desconocido sin consultar a Core", async (_name, token) => {
-    const { gateway, links, useCase } = setup();
+    const { repository, links, useCase } = setup();
 
     await expect(useCase.execute(token)).resolves.toEqual({
       kind: "not-found",
     });
-    expect(gateway.lookupLink).not.toHaveBeenCalled();
+    expect(repository.lookupLink).not.toHaveBeenCalled();
     expect(links.saved).toEqual([]);
   });
 
   it("propaga los fallos del servicio sin guardar el token", async () => {
-    const { gateway, links, useCase } = setup();
-    gateway.lookupLink.mockRejectedValue(new OnboardingGatewayError("caído"));
+    const { repository, links, useCase } = setup();
+    repository.lookupLink.mockRejectedValue(
+      new OnboardingRepositoryError("caído"),
+    );
 
     await expect(useCase.execute(LINK_TOKEN)).rejects.toBeInstanceOf(
-      OnboardingGatewayError,
+      OnboardingRepositoryError,
     );
     expect(links.saved).toEqual([]);
   });

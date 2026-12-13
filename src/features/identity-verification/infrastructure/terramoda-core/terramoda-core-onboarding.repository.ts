@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { OnboardingGateway } from "../../application/ports/onboarding-gateway";
+import type { OnboardingRepository } from "../../application/ports/onboarding.repository";
 import type { CompleteOnboardingInput } from "../../domain/additional-data";
 import type {
   FinishCaptureResult,
@@ -32,7 +32,7 @@ import {
   startCaptureBodySchema,
 } from "./terramoda-core.schemas";
 
-export class TerramodaCoreOnboardingGateway implements OnboardingGateway {
+export class TerramodaCoreOnboardingRepository implements OnboardingRepository {
   async lookupLink(linkToken: string): Promise<LinkLookupResult> {
     const response = await getJson(
       apiPath(`onboarding/session/${encodeURIComponent(linkToken)}`),

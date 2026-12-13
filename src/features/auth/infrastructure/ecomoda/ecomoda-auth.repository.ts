@@ -1,11 +1,11 @@
 import "server-only";
 
 import type { z } from "zod";
-import { AuthGatewayError } from "../../application/errors/auth-gateway-error";
+import { AuthRepositoryError } from "../../application/errors/auth-repository.error";
 import type {
-  AuthGateway,
+  AuthRepository,
   LoginCredentials,
-} from "../../application/ports/auth-gateway";
+} from "../../application/ports/auth.repository";
 import type { ChangePasswordResult } from "../../domain/change-password-result";
 import type { LoginResult } from "../../domain/login-result";
 import type { MfaVerifyResult } from "../../domain/mfa-verify-result";
@@ -24,7 +24,7 @@ const APP_ID_BY_PORTAL: Record<Role, string> = {
   employee: "terramoda-web-app",
 };
 
-export class EcomodaAuthGateway implements AuthGateway {
+export class EcomodaAuthRepository implements AuthRepository {
   async login(
     credentials: LoginCredentials,
     deviceId: string,
@@ -213,7 +213,7 @@ async function postJson(
       signal: AbortSignal.timeout(10_000),
     });
   } catch (error) {
-    throw new AuthGatewayError(
+    throw new AuthRepositoryError(
       "No fue posible contactar el servicio de autenticación",
       { cause: error },
     );
@@ -224,25 +224,25 @@ async function readJson(response: Response): Promise<unknown> {
   try {
     return await response.json();
   } catch (error) {
-    throw new AuthGatewayError(
+    throw new AuthRepositoryError(
       "El servicio de autenticación devolvió una respuesta que no es JSON",
       { cause: error },
     );
   }
 }
 
-function unexpectedStatus(status: number): AuthGatewayError {
-  return new AuthGatewayError(
+function unexpectedStatus(status: number): AuthRepositoryError {
+  return new AuthRepositoryError(
     `El servicio de autenticación respondió ${status}`,
   );
 }
 
-function invalidBody(error: z.ZodError): AuthGatewayError {
+function invalidBody(error: z.ZodError): AuthRepositoryError {
   const fields = error.issues
     .map((issue) => issue.path.join(".") || "(raíz)")
     .join(", ");
 
-  return new AuthGatewayError(
+  return new AuthRepositoryError(
     `Respuesta inesperada del servicio de autenticación. Campos inválidos: ${fields}`,
   );
 }

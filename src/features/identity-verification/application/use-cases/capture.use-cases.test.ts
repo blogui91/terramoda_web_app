@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  createGatewayMock,
+  createRepositoryMock,
   createSimulatorMock,
   InMemoryLinkTokenStore,
   LINK_TOKEN,
@@ -13,40 +13,40 @@ const APP_ORIGIN = "https://app.terramoda.co";
 
 describe("StartCaptureUseCase", () => {
   it("devuelve no-link sin llamar a Core cuando no hay cookie", async () => {
-    const gateway = createGatewayMock();
+    const repository = createRepositoryMock();
     const useCase = new StartCaptureUseCase(
-      gateway,
+      repository,
       new InMemoryLinkTokenStore(null),
       APP_ORIGIN,
     );
 
     await expect(useCase.execute()).resolves.toEqual({ kind: "no-link" });
-    expect(gateway.startCapture).not.toHaveBeenCalled();
+    expect(repository.startCapture).not.toHaveBeenCalled();
   });
 
   it("devuelve no-link sin llamar a Core si el token guardado no es plausible", async () => {
-    const gateway = createGatewayMock();
+    const repository = createRepositoryMock();
     const useCase = new StartCaptureUseCase(
-      gateway,
+      repository,
       new InMemoryLinkTokenStore("   "),
       APP_ORIGIN,
     );
 
     await expect(useCase.execute()).resolves.toEqual({ kind: "no-link" });
-    expect(gateway.startCapture).not.toHaveBeenCalled();
+    expect(repository.startCapture).not.toHaveBeenCalled();
   });
 
   it("manda a Core un redirectUrl armado con el origen configurado", async () => {
-    const gateway = createGatewayMock();
-    gateway.startCapture.mockResolvedValue({ kind: "expired" });
+    const repository = createRepositoryMock();
+    repository.startCapture.mockResolvedValue({ kind: "expired" });
 
     await new StartCaptureUseCase(
-      gateway,
+      repository,
       new InMemoryLinkTokenStore(LINK_TOKEN),
       APP_ORIGIN,
     ).execute();
 
-    expect(gateway.startCapture).toHaveBeenCalledWith(
+    expect(repository.startCapture).toHaveBeenCalledWith(
       LINK_TOKEN,
       `${APP_ORIGIN}/onboarding/${LINK_TOKEN}`,
     );
@@ -61,16 +61,16 @@ describe("StartCaptureUseCase", () => {
     { kind: "expired" },
     { kind: "already-completed" },
   ] as const)("usa el token de la cookie y devuelve %j", async (result) => {
-    const gateway = createGatewayMock();
-    gateway.startCapture.mockResolvedValue(result);
+    const repository = createRepositoryMock();
+    repository.startCapture.mockResolvedValue(result);
     const useCase = new StartCaptureUseCase(
-      gateway,
+      repository,
       new InMemoryLinkTokenStore(LINK_TOKEN),
       APP_ORIGIN,
     );
 
     await expect(useCase.execute()).resolves.toEqual(result);
-    expect(gateway.startCapture).toHaveBeenCalledWith(
+    expect(repository.startCapture).toHaveBeenCalledWith(
       LINK_TOKEN,
       expect.any(String),
     );
@@ -79,16 +79,16 @@ describe("StartCaptureUseCase", () => {
 
 describe("FinishCaptureUseCase", () => {
   it("devuelve no-link sin llamar a Core cuando no hay cookie", async () => {
-    const gateway = createGatewayMock();
+    const repository = createRepositoryMock();
     const useCase = new FinishCaptureUseCase(
-      gateway,
+      repository,
       new InMemoryLinkTokenStore(null),
     );
 
     await expect(useCase.execute("interview-1")).resolves.toEqual({
       kind: "no-link",
     });
-    expect(gateway.finishCapture).not.toHaveBeenCalled();
+    expect(repository.finishCapture).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -97,15 +97,15 @@ describe("FinishCaptureUseCase", () => {
     { kind: "expired" },
     { kind: "conflict" },
   ] as const)("usa el token de la cookie y el interview, y devuelve %j", async (result) => {
-    const gateway = createGatewayMock();
-    gateway.finishCapture.mockResolvedValue(result);
+    const repository = createRepositoryMock();
+    repository.finishCapture.mockResolvedValue(result);
     const useCase = new FinishCaptureUseCase(
-      gateway,
+      repository,
       new InMemoryLinkTokenStore(LINK_TOKEN),
     );
 
     await expect(useCase.execute("interview-1")).resolves.toEqual(result);
-    expect(gateway.finishCapture).toHaveBeenCalledWith(
+    expect(repository.finishCapture).toHaveBeenCalledWith(
       LINK_TOKEN,
       "interview-1",
     );

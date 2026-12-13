@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { OnboardingGatewayError } from "../../application/errors/onboarding-gateway-error";
+import { OnboardingRepositoryError } from "../../application/errors/onboarding-repository.error";
 import { aCompleteInput } from "../../test-support/fakes";
-import { TerramodaCoreOnboardingGateway } from "./terramoda-core-onboarding.gateway";
+import { TerramodaCoreOnboardingRepository } from "./terramoda-core-onboarding.repository";
 
 const fetchMock = vi.fn<typeof fetch>();
 const BASE = "http://127.0.0.1:4020";
@@ -40,8 +40,8 @@ async function failureOf(promise: Promise<unknown>): Promise<Error> {
   return error;
 }
 
-describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
-  const gateway = new TerramodaCoreOnboardingGateway();
+describe("TerramodaCoreOnboardingRepository (captura y alta)", () => {
+  const repository = new TerramodaCoreOnboardingRepository();
 
   beforeEach(() => {
     vi.stubEnv("TERRAMODA_CORE_URL", BASE);
@@ -60,7 +60,9 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
         reply(200, { interview_id: "int-1", sdk_session_token: "sdk-1" }),
       );
 
-      await expect(gateway.startCapture(TOKEN, REDIRECT_URL)).resolves.toEqual({
+      await expect(
+        repository.startCapture(TOKEN, REDIRECT_URL),
+      ).resolves.toEqual({
         kind: "started",
         session: { sdkToken: "sdk-1", interviewId: "int-1" },
       });
@@ -86,9 +88,9 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
     ])("traduce el estado %i", async (status, expected) => {
       fetchMock.mockResolvedValue(reply(status));
 
-      await expect(gateway.startCapture(TOKEN, REDIRECT_URL)).resolves.toEqual(
-        expected,
-      );
+      await expect(
+        repository.startCapture(TOKEN, REDIRECT_URL),
+      ).resolves.toEqual(expected);
     });
 
     it.each([
@@ -96,9 +98,11 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
     ])("lanza error con el estado %i", async (status) => {
       fetchMock.mockResolvedValue(reply(status));
 
-      const error = await failureOf(gateway.startCapture(TOKEN, REDIRECT_URL));
+      const error = await failureOf(
+        repository.startCapture(TOKEN, REDIRECT_URL),
+      );
 
-      expect(error).toBeInstanceOf(OnboardingGatewayError);
+      expect(error).toBeInstanceOf(OnboardingRepositoryError);
       expect(error.message).toContain(String(status));
     });
 
@@ -110,8 +114,8 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
       fetchMock.mockResolvedValue(reply(200, body));
 
       await expect(
-        gateway.startCapture(TOKEN, REDIRECT_URL),
-      ).rejects.toBeInstanceOf(OnboardingGatewayError);
+        repository.startCapture(TOKEN, REDIRECT_URL),
+      ).rejects.toBeInstanceOf(OnboardingRepositoryError);
     });
 
     it("no filtra ni el token de la liga ni el del SDK en los errores", async () => {
@@ -120,7 +124,7 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
       );
 
       const error = await failureOf(
-        gateway.startCapture("liga-secreta", REDIRECT_URL),
+        repository.startCapture("liga-secreta", REDIRECT_URL),
       );
 
       expect(error.message).not.toContain("liga-secreta");
@@ -134,7 +138,7 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
         reply(200, { next_step: "provide_missing_data" }),
       );
 
-      await expect(gateway.finishCapture(TOKEN, "int-1")).resolves.toEqual({
+      await expect(repository.finishCapture(TOKEN, "int-1")).resolves.toEqual({
         kind: "finished",
         nextStep: "additional-data",
       });
@@ -153,7 +157,7 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
     ])("traduce el estado %i", async (status, expected) => {
       fetchMock.mockResolvedValue(reply(status));
 
-      await expect(gateway.finishCapture(TOKEN, "int-1")).resolves.toEqual(
+      await expect(repository.finishCapture(TOKEN, "int-1")).resolves.toEqual(
         expected,
       );
     });
@@ -162,16 +166,16 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
       fetchMock.mockResolvedValue(reply(200, { next_step: "otro" }));
 
       await expect(
-        gateway.finishCapture(TOKEN, "int-1"),
-      ).rejects.toBeInstanceOf(OnboardingGatewayError);
+        repository.finishCapture(TOKEN, "int-1"),
+      ).rejects.toBeInstanceOf(OnboardingRepositoryError);
     });
 
     it("lanza error con un estado inesperado", async () => {
       fetchMock.mockResolvedValue(reply(500));
 
       await expect(
-        gateway.finishCapture(TOKEN, "int-1"),
-      ).rejects.toBeInstanceOf(OnboardingGatewayError);
+        repository.finishCapture(TOKEN, "int-1"),
+      ).rejects.toBeInstanceOf(OnboardingRepositoryError);
     });
   });
 
@@ -181,7 +185,9 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
     ])("devuelve completed con el estado %i", async (status) => {
       fetchMock.mockResolvedValue(reply(status, { user_id: "u-1" }));
 
-      await expect(gateway.complete(TOKEN, aCompleteInput())).resolves.toEqual({
+      await expect(
+        repository.complete(TOKEN, aCompleteInput()),
+      ).resolves.toEqual({
         kind: "completed",
       });
     });
@@ -189,7 +195,7 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
     it("envía el cuerpo traducido a POST /onboarding/complete con el token en el cuerpo", async () => {
       fetchMock.mockResolvedValue(reply(201, { user_id: "u-1" }));
 
-      await gateway.complete(TOKEN, aCompleteInput());
+      await repository.complete(TOKEN, aCompleteInput());
       const request = lastRequest();
 
       expect(request.url).toBe(`${BASE}/api/v1/onboarding/complete`);
@@ -208,8 +214,8 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
       fetchMock.mockResolvedValue(reply(201, {}));
 
       await expect(
-        gateway.complete(TOKEN, aCompleteInput()),
-      ).rejects.toBeInstanceOf(OnboardingGatewayError);
+        repository.complete(TOKEN, aCompleteInput()),
+      ).rejects.toBeInstanceOf(OnboardingRepositoryError);
     });
 
     describe("400", () => {
@@ -222,7 +228,7 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
         );
 
         await expect(
-          gateway.complete(TOKEN, aCompleteInput()),
+          repository.complete(TOKEN, aCompleteInput()),
         ).resolves.toEqual({
           kind: "invalid-fields",
           fields: ["email", "postalCode", "rfc", "bloodType"],
@@ -233,7 +239,7 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
         fetchMock.mockResolvedValue(reply(400, { source: "ecomoda-auth" }));
 
         await expect(
-          gateway.complete(TOKEN, aCompleteInput()),
+          repository.complete(TOKEN, aCompleteInput()),
         ).resolves.toEqual({ kind: "password-rejected" });
       });
 
@@ -244,16 +250,16 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
         fetchMock.mockResolvedValue(reply(400, body));
 
         await expect(
-          gateway.complete(TOKEN, aCompleteInput()),
-        ).rejects.toBeInstanceOf(OnboardingGatewayError);
+          repository.complete(TOKEN, aCompleteInput()),
+        ).rejects.toBeInstanceOf(OnboardingRepositoryError);
       });
 
       it("lanza error cuando el cuerpo no es JSON", async () => {
         fetchMock.mockResolvedValue(new Response("<html>", { status: 400 }));
 
         await expect(
-          gateway.complete(TOKEN, aCompleteInput()),
-        ).rejects.toBeInstanceOf(OnboardingGatewayError);
+          repository.complete(TOKEN, aCompleteInput()),
+        ).rejects.toBeInstanceOf(OnboardingRepositoryError);
       });
     });
 
@@ -266,7 +272,7 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
         fetchMock.mockResolvedValue(reply(409, { field }));
 
         await expect(
-          gateway.complete(TOKEN, aCompleteInput()),
+          repository.complete(TOKEN, aCompleteInput()),
         ).resolves.toEqual({ kind: "duplicate", field });
       });
 
@@ -274,7 +280,7 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
         fetchMock.mockResolvedValue(reply(409, { next_step: "capture" }));
 
         await expect(
-          gateway.complete(TOKEN, aCompleteInput()),
+          repository.complete(TOKEN, aCompleteInput()),
         ).resolves.toEqual({ kind: "capture-pending" });
       });
 
@@ -282,7 +288,7 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
         fetchMock.mockResolvedValue(reply(409, { source: "ecomoda-auth" }));
 
         await expect(
-          gateway.complete(TOKEN, aCompleteInput()),
+          repository.complete(TOKEN, aCompleteInput()),
         ).resolves.toEqual({ kind: "already-registered" });
       });
 
@@ -296,7 +302,7 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
         );
 
         await expect(
-          gateway.complete(TOKEN, aCompleteInput()),
+          repository.complete(TOKEN, aCompleteInput()),
         ).resolves.toEqual({ kind: "duplicate", field: "rfc" });
       });
 
@@ -307,8 +313,8 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
         fetchMock.mockResolvedValue(reply(409, body));
 
         await expect(
-          gateway.complete(TOKEN, aCompleteInput()),
-        ).rejects.toBeInstanceOf(OnboardingGatewayError);
+          repository.complete(TOKEN, aCompleteInput()),
+        ).rejects.toBeInstanceOf(OnboardingRepositoryError);
       });
     });
 
@@ -318,9 +324,9 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
     ])("traduce el estado %i", async (status, expected) => {
       fetchMock.mockResolvedValue(reply(status));
 
-      await expect(gateway.complete(TOKEN, aCompleteInput())).resolves.toEqual(
-        expected,
-      );
+      await expect(
+        repository.complete(TOKEN, aCompleteInput()),
+      ).resolves.toEqual(expected);
     });
 
     it.each([
@@ -328,9 +334,11 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
     ])("lanza error con el estado %i", async (status) => {
       fetchMock.mockResolvedValue(reply(status));
 
-      const error = await failureOf(gateway.complete(TOKEN, aCompleteInput()));
+      const error = await failureOf(
+        repository.complete(TOKEN, aCompleteInput()),
+      );
 
-      expect(error).toBeInstanceOf(OnboardingGatewayError);
+      expect(error).toBeInstanceOf(OnboardingRepositoryError);
       expect(error.message).toContain(String(status));
     });
 
@@ -344,7 +352,9 @@ describe("TerramodaCoreOnboardingGateway (captura y alta)", () => {
       ]) {
         fetchMock.mockImplementation(async () => respond());
 
-        const error = await failureOf(gateway.complete("liga-secreta", input));
+        const error = await failureOf(
+          repository.complete("liga-secreta", input),
+        );
 
         expect(error.message).not.toContain(input.password);
         expect(error.message).not.toContain("liga-secreta");

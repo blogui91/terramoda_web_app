@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { OnboardingGatewayError } from "../../application/errors/onboarding-gateway-error";
+import { OnboardingRepositoryError } from "../../application/errors/onboarding-repository.error";
 
 class RedirectSignal extends Error {
   constructor(readonly location: string) {
@@ -229,7 +229,9 @@ describe("completeOnboardingAction", () => {
   describe("fallos del servicio", () => {
     it("devuelve unavailable, conserva los valores y registra sin datos sensibles", async () => {
       composition.createCompleteOnboardingUseCase.mockReturnValue({
-        execute: vi.fn().mockRejectedValue(new OnboardingGatewayError("caído")),
+        execute: vi
+          .fn()
+          .mockRejectedValue(new OnboardingRepositoryError("caído")),
       });
 
       const result = await completeOnboardingAction(null, form());

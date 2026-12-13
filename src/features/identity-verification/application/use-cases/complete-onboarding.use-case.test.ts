@@ -2,46 +2,46 @@ import { describe, expect, it } from "vitest";
 import type { CompleteOnboardingResult } from "../../domain/complete-onboarding-result";
 import {
   aCompleteInput,
-  createGatewayMock,
+  createRepositoryMock,
   InMemoryLinkTokenStore,
   LINK_TOKEN,
 } from "../../test-support/fakes";
 import { CompleteOnboardingUseCase } from "./complete-onboarding.use-case";
 
 function setup(token: string | null = LINK_TOKEN) {
-  const gateway = createGatewayMock();
+  const repository = createRepositoryMock();
   const links = new InMemoryLinkTokenStore(token);
 
   return {
-    gateway,
+    repository,
     links,
-    useCase: new CompleteOnboardingUseCase(gateway, links),
+    useCase: new CompleteOnboardingUseCase(repository, links),
   };
 }
 
 describe("CompleteOnboardingUseCase", () => {
   it("devuelve no-link sin llamar a Core cuando no hay cookie", async () => {
-    const { gateway, useCase } = setup(null);
+    const { repository, useCase } = setup(null);
 
     await expect(useCase.execute(aCompleteInput())).resolves.toEqual({
       kind: "no-link",
     });
-    expect(gateway.complete).not.toHaveBeenCalled();
+    expect(repository.complete).not.toHaveBeenCalled();
   });
 
   it("envía a Core el token de la cookie y los datos tal cual", async () => {
-    const { gateway, useCase } = setup();
+    const { repository, useCase } = setup();
     const input = aCompleteInput();
-    gateway.complete.mockResolvedValue({ kind: "completed" });
+    repository.complete.mockResolvedValue({ kind: "completed" });
 
     await useCase.execute(input);
 
-    expect(gateway.complete).toHaveBeenCalledWith(LINK_TOKEN, input);
+    expect(repository.complete).toHaveBeenCalledWith(LINK_TOKEN, input);
   });
 
   it("borra la cookie de la liga cuando el alta se completó", async () => {
-    const { gateway, links, useCase } = setup();
-    gateway.complete.mockResolvedValue({ kind: "completed" });
+    const { repository, links, useCase } = setup();
+    repository.complete.mockResolvedValue({ kind: "completed" });
 
     await expect(useCase.execute(aCompleteInput())).resolves.toEqual({
       kind: "completed",
@@ -59,8 +59,8 @@ describe("CompleteOnboardingUseCase", () => {
     { kind: "not-found" },
     { kind: "expired" },
   ])("conserva la cookie para poder corregir y reintentar cuando el resultado es %j", async (result) => {
-    const { gateway, links, useCase } = setup();
-    gateway.complete.mockResolvedValue(result);
+    const { repository, links, useCase } = setup();
+    repository.complete.mockResolvedValue(result);
 
     await expect(useCase.execute(aCompleteInput())).resolves.toEqual(result);
     expect(links.cleared).toBe(0);
@@ -68,8 +68,8 @@ describe("CompleteOnboardingUseCase", () => {
   });
 
   it("propaga los fallos del servicio sin borrar la cookie", async () => {
-    const { gateway, links, useCase } = setup();
-    gateway.complete.mockRejectedValue(new Error("caído"));
+    const { repository, links, useCase } = setup();
+    repository.complete.mockRejectedValue(new Error("caído"));
 
     await expect(useCase.execute(aCompleteInput())).rejects.toThrow("caído");
     expect(links.cleared).toBe(0);

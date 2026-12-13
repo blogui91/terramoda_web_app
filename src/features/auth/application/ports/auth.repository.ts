@@ -10,7 +10,7 @@ export type LoginCredentials = {
   readonly portal: Role;
 };
 
-export interface AuthGateway {
+export interface AuthRepository {
   login(credentials: LoginCredentials, deviceId: string): Promise<LoginResult>;
   verifyMfa(
     challengeToken: string,

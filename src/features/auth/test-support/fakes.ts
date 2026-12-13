@@ -1,14 +1,14 @@
 import { type Mock, vi } from "vitest";
-import type { AuthGateway } from "../application/ports/auth-gateway";
-import type { DeviceStore } from "../application/ports/device-store";
+import type { AuthRepository } from "../application/ports/auth.repository";
+import type { DeviceStore } from "../application/ports/device.store";
 import type {
   SessionStore,
   StoredSession,
-} from "../application/ports/session-store";
+} from "../application/ports/session.store";
 import type {
   TokenVerification,
   TokenVerifier,
-} from "../application/ports/token-verifier";
+} from "../application/ports/token.verifier";
 import type { MfaChallenge } from "../domain/mfa-challenge";
 import type { PasswordChangeSession, Session } from "../domain/session";
 import type { SessionActivity } from "../domain/session-activity";
@@ -62,15 +62,17 @@ export function aValidVerification(
   };
 }
 
-export type GatewayMock = { [K in keyof AuthGateway]: Mock<AuthGateway[K]> };
+export type RepositoryMock = {
+  [K in keyof AuthRepository]: Mock<AuthRepository[K]>;
+};
 
-export function createGatewayMock(): GatewayMock {
+export function createRepositoryMock(): RepositoryMock {
   return {
-    login: vi.fn<AuthGateway["login"]>(),
-    verifyMfa: vi.fn<AuthGateway["verifyMfa"]>(),
-    refresh: vi.fn<AuthGateway["refresh"]>(),
-    logout: vi.fn<AuthGateway["logout"]>().mockResolvedValue(undefined),
-    changePassword: vi.fn<AuthGateway["changePassword"]>(),
+    login: vi.fn<AuthRepository["login"]>(),
+    verifyMfa: vi.fn<AuthRepository["verifyMfa"]>(),
+    refresh: vi.fn<AuthRepository["refresh"]>(),
+    logout: vi.fn<AuthRepository["logout"]>().mockResolvedValue(undefined),
+    changePassword: vi.fn<AuthRepository["changePassword"]>(),
   };
 }
 

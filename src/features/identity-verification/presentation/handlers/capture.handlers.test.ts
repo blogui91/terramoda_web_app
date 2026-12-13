@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { OnboardingGatewayError } from "../../application/errors/onboarding-gateway-error";
+import { OnboardingRepositoryError } from "../../application/errors/onboarding-repository.error";
 
 const composition = vi.hoisted(() => ({
   createStartCaptureUseCase: vi.fn(),
@@ -100,7 +100,7 @@ describe("startCaptureHandler", () => {
 
   it("responde 502 con mensaje fijo cuando falla el servicio", async () => {
     composition.createStartCaptureUseCase.mockReturnValue({
-      execute: vi.fn().mockRejectedValue(new OnboardingGatewayError("x")),
+      execute: vi.fn().mockRejectedValue(new OnboardingRepositoryError("x")),
     });
 
     const response = await startCaptureHandler(post("session", {}));
@@ -184,7 +184,7 @@ describe("finishCaptureHandler", () => {
 
   it("responde 502 cuando falla el servicio", async () => {
     composition.createFinishCaptureUseCase.mockReturnValue({
-      execute: vi.fn().mockRejectedValue(new OnboardingGatewayError("x")),
+      execute: vi.fn().mockRejectedValue(new OnboardingRepositoryError("x")),
     });
 
     const response = await finishCaptureHandler(
@@ -305,7 +305,7 @@ describe("simulateCaptureHandler", () => {
   it("responde 502 cuando falla el servicio", async () => {
     enableFake();
     composition.createSimulateCaptureUseCase.mockReturnValue({
-      execute: vi.fn().mockRejectedValue(new OnboardingGatewayError("x")),
+      execute: vi.fn().mockRejectedValue(new OnboardingRepositoryError("x")),
     });
 
     const response = await simulateCaptureHandler(

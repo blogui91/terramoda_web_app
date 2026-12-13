@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { OnboardingGatewayError } from "../../application/errors/onboarding-gateway-error";
+import { OnboardingRepositoryError } from "../../application/errors/onboarding-repository.error";
 import { aSession } from "../../test-support/fakes";
 
 const composition = vi.hoisted(() => ({
@@ -117,7 +117,7 @@ describe("onboardingStateHandler", () => {
     composition.createReadOnboardingStateUseCase.mockReturnValue({
       execute: vi
         .fn()
-        .mockRejectedValue(new OnboardingGatewayError("secreto interno")),
+        .mockRejectedValue(new OnboardingRepositoryError("secreto interno")),
     });
 
     const response = await onboardingStateHandler(get("state"));

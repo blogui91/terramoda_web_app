@@ -8,30 +8,30 @@ import {
   anActivity,
   aSession,
   aValidVerification,
-  createGatewayMock,
+  createRepositoryMock,
   createVerifierMock,
   FixedDeviceStore,
   InMemorySessionStore,
   NOW,
 } from "../../test-support/fakes";
-import { AuthGatewayError } from "../errors/auth-gateway-error";
+import { AuthRepositoryError } from "../errors/auth-repository.error";
 import { LogoutUseCase } from "./logout.use-case";
 import { ResolveSessionUseCase } from "./resolve-session.use-case";
 
 function setup(stored: ConstructorParameters<typeof InMemorySessionStore>[0]) {
-  const gateway = createGatewayMock();
+  const repository = createRepositoryMock();
   const sessions = new InMemorySessionStore(stored);
   const verifier = createVerifierMock();
   const devices = new FixedDeviceStore("device-42");
   const useCase = new ResolveSessionUseCase(
-    gateway,
+    repository,
     sessions,
     devices,
     verifier,
-    new LogoutUseCase(gateway, sessions),
+    new LogoutUseCase(repository, sessions),
   );
 
-  return { gateway, sessions, verifier, useCase };
+  return { repository, sessions, verifier, useCase };
 }
 
 const activeSession = {
@@ -51,17 +51,17 @@ describe("ResolveSessionUseCase", () => {
 
   describe("sin sesión o con sesión inconsistente", () => {
     it("devuelve anonymous sin tocar nada cuando no hay cookies", async () => {
-      const { gateway, sessions, useCase } = setup({});
+      const { repository, sessions, useCase } = setup({});
 
       await expect(useCase.execute({ now: NOW })).resolves.toEqual({
         kind: "anonymous",
       });
       expect(sessions.operations).toEqual([]);
-      expect(gateway.logout).not.toHaveBeenCalled();
+      expect(repository.logout).not.toHaveBeenCalled();
     });
 
     it("cierra la sesión por 'idle' si hay tokens pero la marca de actividad falta o es inválida", async () => {
-      const { gateway, sessions, useCase } = setup({
+      const { repository, sessions, useCase } = setup({
         accessToken: "access-1",
         refreshToken: "refresh-1",
         activity: null,
@@ -71,14 +71,14 @@ describe("ResolveSessionUseCase", () => {
         kind: "ended",
         reason: "idle",
       });
-      expect(gateway.logout).toHaveBeenCalledWith("refresh-1");
+      expect(repository.logout).toHaveBeenCalledWith("refresh-1");
       expect(sessions.operations).toEqual(["clear"]);
     });
   });
 
   describe("límites de tiempo", () => {
     it("termina por inactividad exactamente en el límite", async () => {
-      const { gateway, sessions, verifier, useCase } = setup(activeSession);
+      const { repository, sessions, verifier, useCase } = setup(activeSession);
 
       const result = await useCase.execute({
         now: after(NOW, IDLE_TIMEOUT_SECONDS),
@@ -86,7 +86,7 @@ describe("ResolveSessionUseCase", () => {
 
       expect(result).toEqual({ kind: "ended", reason: "idle" });
       expect(verifier.verifyAccessToken).not.toHaveBeenCalled();
-      expect(gateway.logout).toHaveBeenCalledWith("refresh-1");
+      expect(repository.logout).toHaveBeenCalledWith("refresh-1");
       expect(sessions.refreshToken).toBeNull();
     });
 
@@ -107,7 +107,7 @@ describe("ResolveSessionUseCase", () => {
 
   describe("access token vigente", () => {
     it("autentica, registra la actividad y no llama a refresh", async () => {
-      const { gateway, sessions, verifier, useCase } = setup(activeSession);
+      const { repository, sessions, verifier, useCase } = setup(activeSession);
       const now = after(NOW, 120);
       verifier.verifyAccessToken.mockResolvedValue(
         aValidVerification({ expiresAt: after(now, 10 * 60) }),
@@ -124,7 +124,7 @@ describe("ResolveSessionUseCase", () => {
         lastActivityAt: now,
       });
       expect(sessions.operations).toEqual(["saveActivity"]);
-      expect(gateway.refresh).not.toHaveBeenCalled();
+      expect(repository.refresh).not.toHaveBeenCalled();
     });
 
     it("no registra actividad cuando la petición no cuenta como actividad", async () => {
@@ -142,20 +142,20 @@ describe("ResolveSessionUseCase", () => {
     });
 
     it("termina por 'invalid' y borra todo si el token no es de confianza", async () => {
-      const { gateway, sessions, verifier, useCase } = setup(activeSession);
+      const { repository, sessions, verifier, useCase } = setup(activeSession);
       verifier.verifyAccessToken.mockResolvedValue({ status: "invalid" });
 
       const result = await useCase.execute({ now: after(NOW, 10) });
 
       expect(result).toEqual({ kind: "ended", reason: "invalid" });
-      expect(gateway.refresh).not.toHaveBeenCalled();
+      expect(repository.refresh).not.toHaveBeenCalled();
       expect(sessions.operations).toEqual(["clear"]);
     });
   });
 
   describe("renovación", () => {
     it("renueva cuando al token le queda un minuto o menos", async () => {
-      const { gateway, sessions, verifier, useCase } = setup(activeSession);
+      const { repository, sessions, verifier, useCase } = setup(activeSession);
       const now = after(NOW, 120);
       const renewed = aSession({
         accessToken: "access-2",
@@ -166,7 +166,7 @@ describe("ResolveSessionUseCase", () => {
           aValidVerification({ expiresAt: after(now, 60) }),
         )
         .mockResolvedValueOnce(aValidVerification());
-      gateway.refresh.mockResolvedValue({
+      repository.refresh.mockResolvedValue({
         kind: "refreshed",
         session: renewed,
       });
@@ -174,7 +174,7 @@ describe("ResolveSessionUseCase", () => {
       const result = await useCase.execute({ now });
 
       expect(result.kind).toBe("authenticated");
-      expect(gateway.refresh).toHaveBeenCalledWith("refresh-1", "device-42");
+      expect(repository.refresh).toHaveBeenCalledWith("refresh-1", "device-42");
       expect(sessions.accessToken).toBe("access-2");
       expect(sessions.refreshToken).toBe("refresh-2");
     });
@@ -182,14 +182,14 @@ describe("ResolveSessionUseCase", () => {
     it("no reinicia el límite absoluto de 8 horas al renovar", async () => {
       const startedAt = NOW;
       const now = after(NOW, 3 * 60 * 60);
-      const { gateway, sessions, verifier, useCase } = setup({
+      const { repository, sessions, verifier, useCase } = setup({
         ...activeSession,
         activity: anActivity(startedAt, after(now, -30)),
       });
       verifier.verifyAccessToken
         .mockResolvedValueOnce({ status: "expired" })
         .mockResolvedValueOnce(aValidVerification());
-      gateway.refresh.mockResolvedValue({
+      repository.refresh.mockResolvedValue({
         kind: "refreshed",
         session: aSession({ accessToken: "access-2" }),
       });
@@ -200,11 +200,11 @@ describe("ResolveSessionUseCase", () => {
     });
 
     it("renueva cuando el access token ya expiró", async () => {
-      const { gateway, verifier, useCase } = setup(activeSession);
+      const { repository, verifier, useCase } = setup(activeSession);
       verifier.verifyAccessToken
         .mockResolvedValueOnce({ status: "expired" })
         .mockResolvedValueOnce(aValidVerification());
-      gateway.refresh.mockResolvedValue({
+      repository.refresh.mockResolvedValue({
         kind: "refreshed",
         session: aSession({ accessToken: "access-2" }),
       });
@@ -212,17 +212,17 @@ describe("ResolveSessionUseCase", () => {
       const result = await useCase.execute({ now: after(NOW, 30) });
 
       expect(result.kind).toBe("authenticated");
-      expect(gateway.refresh).toHaveBeenCalledTimes(1);
+      expect(repository.refresh).toHaveBeenCalledTimes(1);
     });
 
     it("renueva cuando falta la cookie del access token pero hay refresh token", async () => {
-      const { gateway, sessions, verifier, useCase } = setup({
+      const { repository, sessions, verifier, useCase } = setup({
         accessToken: null,
         refreshToken: "refresh-1",
         activity: anActivity(),
       });
       verifier.verifyAccessToken.mockResolvedValue(aValidVerification());
-      gateway.refresh.mockResolvedValue({
+      repository.refresh.mockResolvedValue({
         kind: "refreshed",
         session: aSession({ accessToken: "access-2" }),
       });
@@ -230,12 +230,12 @@ describe("ResolveSessionUseCase", () => {
       const result = await useCase.execute({ now: after(NOW, 30) });
 
       expect(result.kind).toBe("authenticated");
-      expect(gateway.refresh).toHaveBeenCalledWith("refresh-1", "device-42");
+      expect(repository.refresh).toHaveBeenCalledWith("refresh-1", "device-42");
       expect(sessions.accessToken).toBe("access-2");
     });
 
     it("termina por 'invalid' si el token expiró y no hay refresh token", async () => {
-      const { gateway, verifier, useCase } = setup({
+      const { repository, verifier, useCase } = setup({
         accessToken: "access-1",
         refreshToken: null,
         activity: anActivity(),
@@ -245,13 +245,13 @@ describe("ResolveSessionUseCase", () => {
       const result = await useCase.execute({ now: after(NOW, 30) });
 
       expect(result).toEqual({ kind: "ended", reason: "invalid" });
-      expect(gateway.refresh).not.toHaveBeenCalled();
+      expect(repository.refresh).not.toHaveBeenCalled();
     });
 
     it("termina por 'rejected' y limpia la sesión cuando Ecomoda rechaza el refresh", async () => {
-      const { gateway, sessions, verifier, useCase } = setup(activeSession);
+      const { repository, sessions, verifier, useCase } = setup(activeSession);
       verifier.verifyAccessToken.mockResolvedValue({ status: "expired" });
-      gateway.refresh.mockResolvedValue({ kind: "rejected" });
+      repository.refresh.mockResolvedValue({ kind: "rejected" });
 
       const result = await useCase.execute({ now: after(NOW, 30) });
 
@@ -260,11 +260,11 @@ describe("ResolveSessionUseCase", () => {
     });
 
     it("no guarda la sesión renovada si su token no pasa la verificación", async () => {
-      const { gateway, sessions, verifier, useCase } = setup(activeSession);
+      const { repository, sessions, verifier, useCase } = setup(activeSession);
       verifier.verifyAccessToken
         .mockResolvedValueOnce({ status: "expired" })
         .mockResolvedValueOnce({ status: "invalid" });
-      gateway.refresh.mockResolvedValue({
+      repository.refresh.mockResolvedValue({
         kind: "refreshed",
         session: aSession({ accessToken: "forged" }),
       });
@@ -279,12 +279,12 @@ describe("ResolveSessionUseCase", () => {
 
   describe("fallas transitorias de Ecomoda", () => {
     it("mantiene la sesión si el token actual aún es válido", async () => {
-      const { gateway, sessions, verifier, useCase } = setup(activeSession);
+      const { repository, sessions, verifier, useCase } = setup(activeSession);
       const now = after(NOW, 120);
       verifier.verifyAccessToken.mockResolvedValue(
         aValidVerification({ expiresAt: after(now, 30) }),
       );
-      gateway.refresh.mockRejectedValue(new AuthGatewayError("caído"));
+      repository.refresh.mockRejectedValue(new AuthRepositoryError("caído"));
 
       const result = await useCase.execute({ now });
 
@@ -297,22 +297,22 @@ describe("ResolveSessionUseCase", () => {
     });
 
     it("devuelve unavailable sin cerrar la sesión si el token ya expiró", async () => {
-      const { gateway, sessions, verifier, useCase } = setup(activeSession);
+      const { repository, sessions, verifier, useCase } = setup(activeSession);
       verifier.verifyAccessToken.mockResolvedValue({ status: "expired" });
-      gateway.refresh.mockRejectedValue(new AuthGatewayError("caído"));
+      repository.refresh.mockRejectedValue(new AuthRepositoryError("caído"));
 
       const result = await useCase.execute({ now: after(NOW, 30) });
 
       expect(result).toEqual({ kind: "unavailable" });
       expect(sessions.refreshToken).toBe("refresh-1");
       expect(sessions.operations).toEqual([]);
-      expect(gateway.logout).not.toHaveBeenCalled();
+      expect(repository.logout).not.toHaveBeenCalled();
     });
 
-    it("vuelve a lanzar los errores que no son del gateway", async () => {
-      const { gateway, verifier, useCase } = setup(activeSession);
+    it("vuelve a lanzar los errores que no son del repositorio", async () => {
+      const { repository, verifier, useCase } = setup(activeSession);
       verifier.verifyAccessToken.mockResolvedValue({ status: "expired" });
-      gateway.refresh.mockRejectedValue(new TypeError("bug"));
+      repository.refresh.mockRejectedValue(new TypeError("bug"));
 
       await expect(
         useCase.execute({ now: after(NOW, 30) }),

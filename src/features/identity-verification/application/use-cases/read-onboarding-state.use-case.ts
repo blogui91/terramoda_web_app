@@ -1,12 +1,12 @@
 import type { OnboardingState } from "../dto/onboarding-state";
-import type { LinkTokenStore } from "../ports/link-token-store";
-import type { OnboardingGateway } from "../ports/onboarding-gateway";
+import type { LinkTokenStore } from "../ports/link-token.store";
+import type { OnboardingRepository } from "../ports/onboarding.repository";
 
 // Solo lee: no borra la cookie aunque la liga ya no sirva, porque se ejecuta al
 // renderizar páginas, donde Next no permite modificar cookies.
 export class ReadOnboardingStateUseCase {
   constructor(
-    private readonly gateway: OnboardingGateway,
+    private readonly repository: OnboardingRepository,
     private readonly links: LinkTokenStore,
   ) {}
 
@@ -15,6 +15,6 @@ export class ReadOnboardingStateUseCase {
 
     if (!linkToken) return { kind: "no-link" };
 
-    return this.gateway.lookupLink(linkToken);
+    return this.repository.lookupLink(linkToken);
   }
 }

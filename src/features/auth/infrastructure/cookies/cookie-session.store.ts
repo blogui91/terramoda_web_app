@@ -3,7 +3,7 @@ import "server-only";
 import type {
   SessionStore,
   StoredSession,
-} from "../../application/ports/session-store";
+} from "../../application/ports/session.store";
 import type { MfaChallenge } from "../../domain/mfa-challenge";
 import type { PasswordChangeSession, Session } from "../../domain/session";
 import {

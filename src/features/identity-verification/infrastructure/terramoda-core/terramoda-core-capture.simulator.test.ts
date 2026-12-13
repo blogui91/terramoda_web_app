@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { OnboardingGatewayError } from "../../application/errors/onboarding-gateway-error";
+import { OnboardingRepositoryError } from "../../application/errors/onboarding-repository.error";
 import { TerramodaCoreCaptureSimulator } from "./terramoda-core-capture.simulator";
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -68,7 +68,7 @@ describe("TerramodaCoreCaptureSimulator", () => {
     fetchMock.mockResolvedValue(reply(500));
 
     await expect(simulator.simulate("t", "approved")).rejects.toBeInstanceOf(
-      OnboardingGatewayError,
+      OnboardingRepositoryError,
     );
   });
 });

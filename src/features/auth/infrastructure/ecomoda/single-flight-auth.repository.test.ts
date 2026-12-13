@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RefreshResult } from "../../domain/refresh-result";
-import { aSession, createGatewayMock, NOW } from "../../test-support/fakes";
+import { aSession, createRepositoryMock, NOW } from "../../test-support/fakes";
 
-type Gateway =
-  typeof import("./single-flight-auth.gateway").SingleFlightAuthGateway;
+type Repository =
+  typeof import("./single-flight-auth.repository").SingleFlightAuthRepository;
 
-let SingleFlightAuthGateway: Gateway;
+let SingleFlightAuthRepository: Repository;
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -23,15 +23,15 @@ const refreshed = (accessToken: string): RefreshResult => ({
   session: aSession({ accessToken }),
 });
 
-describe("SingleFlightAuthGateway", () => {
+describe("SingleFlightAuthRepository", () => {
   beforeEach(async () => {
     vi.useFakeTimers();
     vi.setSystemTime(NOW);
     delete (globalThis as { __authRefreshFlights?: unknown })
       .__authRefreshFlights;
     vi.resetModules();
-    ({ SingleFlightAuthGateway } = await import(
-      "./single-flight-auth.gateway"
+    ({ SingleFlightAuthRepository } = await import(
+      "./single-flight-auth.repository"
     ));
   });
 
@@ -40,15 +40,15 @@ describe("SingleFlightAuthGateway", () => {
   });
 
   it("agrupa las renovaciones simultáneas con el mismo token en una sola llamada", async () => {
-    const inner = createGatewayMock();
+    const inner = createRepositoryMock();
     const pending = deferred<RefreshResult>();
     inner.refresh.mockReturnValue(pending.promise);
-    const gateway = new SingleFlightAuthGateway(inner);
+    const repository = new SingleFlightAuthRepository(inner);
 
     const calls = [
-      gateway.refresh("refresh-1", "device-1"),
-      gateway.refresh("refresh-1", "device-1"),
-      gateway.refresh("refresh-1", "device-1"),
+      repository.refresh("refresh-1", "device-1"),
+      repository.refresh("refresh-1", "device-1"),
+      repository.refresh("refresh-1", "device-1"),
     ];
     pending.resolve(refreshed("access-2"));
     const results = await Promise.all(calls);
@@ -60,15 +60,15 @@ describe("SingleFlightAuthGateway", () => {
   });
 
   it("no mezcla renovaciones de tokens distintos", async () => {
-    const inner = createGatewayMock();
+    const inner = createRepositoryMock();
     inner.refresh.mockImplementation(async (token) =>
       refreshed(`new-${token}`),
     );
-    const gateway = new SingleFlightAuthGateway(inner);
+    const repository = new SingleFlightAuthRepository(inner);
 
     const [a, b] = await Promise.all([
-      gateway.refresh("refresh-a", "device-1"),
-      gateway.refresh("refresh-b", "device-1"),
+      repository.refresh("refresh-a", "device-1"),
+      repository.refresh("refresh-b", "device-1"),
     ]);
 
     expect(inner.refresh).toHaveBeenCalledTimes(2);
@@ -77,79 +77,79 @@ describe("SingleFlightAuthGateway", () => {
   });
 
   it("no mezcla renovaciones del mismo token desde dispositivos distintos", async () => {
-    const inner = createGatewayMock();
+    const inner = createRepositoryMock();
     inner.refresh.mockResolvedValue(refreshed("access-2"));
-    const gateway = new SingleFlightAuthGateway(inner);
+    const repository = new SingleFlightAuthRepository(inner);
 
     await Promise.all([
-      gateway.refresh("refresh-1", "device-a"),
-      gateway.refresh("refresh-1", "device-b"),
+      repository.refresh("refresh-1", "device-a"),
+      repository.refresh("refresh-1", "device-b"),
     ]);
 
     expect(inner.refresh).toHaveBeenCalledTimes(2);
   });
 
   it("entrega el mismo resultado a las peticiones rezagadas durante 10 segundos", async () => {
-    const inner = createGatewayMock();
+    const inner = createRepositoryMock();
     inner.refresh.mockResolvedValue(refreshed("access-2"));
-    const gateway = new SingleFlightAuthGateway(inner);
+    const repository = new SingleFlightAuthRepository(inner);
 
-    const first = await gateway.refresh("refresh-1", "device-1");
+    const first = await repository.refresh("refresh-1", "device-1");
     vi.advanceTimersByTime(9_999);
-    const late = await gateway.refresh("refresh-1", "device-1");
+    const late = await repository.refresh("refresh-1", "device-1");
 
     expect(late).toBe(first);
     expect(inner.refresh).toHaveBeenCalledTimes(1);
   });
 
   it("vuelve a llamar a Ecomoda cuando el resultado en caché venció", async () => {
-    const inner = createGatewayMock();
+    const inner = createRepositoryMock();
     inner.refresh.mockResolvedValue(refreshed("access-2"));
-    const gateway = new SingleFlightAuthGateway(inner);
+    const repository = new SingleFlightAuthRepository(inner);
 
-    await gateway.refresh("refresh-1", "device-1");
+    await repository.refresh("refresh-1", "device-1");
     vi.advanceTimersByTime(10_001);
-    await gateway.refresh("refresh-1", "device-1");
+    await repository.refresh("refresh-1", "device-1");
 
     expect(inner.refresh).toHaveBeenCalledTimes(2);
   });
 
   it("no cachea los fallos: el siguiente intento puede volver a probar", async () => {
-    const inner = createGatewayMock();
+    const inner = createRepositoryMock();
     inner.refresh
       .mockRejectedValueOnce(new Error("red caída"))
       .mockResolvedValueOnce(refreshed("access-2"));
-    const gateway = new SingleFlightAuthGateway(inner);
+    const repository = new SingleFlightAuthRepository(inner);
 
-    await expect(gateway.refresh("refresh-1", "device-1")).rejects.toThrow(
+    await expect(repository.refresh("refresh-1", "device-1")).rejects.toThrow(
       "red caída",
     );
-    await expect(gateway.refresh("refresh-1", "device-1")).resolves.toEqual(
+    await expect(repository.refresh("refresh-1", "device-1")).resolves.toEqual(
       refreshed("access-2"),
     );
     expect(inner.refresh).toHaveBeenCalledTimes(2);
   });
 
   it("no agrupa login, MFA, logout ni cambio de contraseña", async () => {
-    const inner = createGatewayMock();
+    const inner = createRepositoryMock();
     inner.login.mockResolvedValue({ kind: "invalid-credentials" });
     inner.verifyMfa.mockResolvedValue({ kind: "invalid-code" });
     inner.changePassword.mockResolvedValue({ kind: "wrong-current-password" });
-    const gateway = new SingleFlightAuthGateway(inner);
+    const repository = new SingleFlightAuthRepository(inner);
     const credentials = {
       phone: "+525500000001",
       password: "x",
       portal: "employee",
     } as const;
 
-    await gateway.login(credentials, "device-1");
-    await gateway.login(credentials, "device-1");
-    await gateway.verifyMfa("mfa", "123456", "device-1");
-    await gateway.verifyMfa("mfa", "123456", "device-1");
-    await gateway.logout("refresh-1");
-    await gateway.logout("refresh-1");
-    await gateway.changePassword("token", "a", "b");
-    await gateway.changePassword("token", "a", "b");
+    await repository.login(credentials, "device-1");
+    await repository.login(credentials, "device-1");
+    await repository.verifyMfa("mfa", "123456", "device-1");
+    await repository.verifyMfa("mfa", "123456", "device-1");
+    await repository.logout("refresh-1");
+    await repository.logout("refresh-1");
+    await repository.changePassword("token", "a", "b");
+    await repository.changePassword("token", "a", "b");
 
     expect(inner.login).toHaveBeenCalledTimes(2);
     expect(inner.verifyMfa).toHaveBeenCalledTimes(2);

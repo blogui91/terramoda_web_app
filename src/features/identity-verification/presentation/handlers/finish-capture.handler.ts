@@ -3,7 +3,7 @@ import "server-only";
 import { z } from "zod";
 import type { FinishCaptureOutcome } from "../../application/dto/capture-outcomes";
 import { createFinishCaptureUseCase } from "../../composition.server";
-import { errorResponse, gatewayFailure, noStoreJson } from "./responses";
+import { errorResponse, noStoreJson, repositoryFailure } from "./responses";
 import { isSameOrigin } from "./same-origin";
 
 const bodySchema = z.object({ interviewId: z.string().min(1).max(128) });
@@ -22,7 +22,7 @@ export async function finishCaptureHandler(
   try {
     outcome = await createFinishCaptureUseCase().execute(body.data.interviewId);
   } catch (error) {
-    return gatewayFailure(error);
+    return repositoryFailure(error);
   }
 
   if (outcome.kind === "finished") {

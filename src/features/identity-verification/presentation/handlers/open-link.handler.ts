@@ -1,7 +1,7 @@
 import "server-only";
 
 import { NextResponse } from "next/server";
-import { OnboardingGatewayError } from "../../application/errors/onboarding-gateway-error";
+import { OnboardingRepositoryError } from "../../application/errors/onboarding-repository.error";
 import { createOpenLinkUseCase } from "../../composition.server";
 import type { LinkLookupResult } from "../../domain/link-lookup-result";
 import {
@@ -22,7 +22,7 @@ export async function openLinkHandler(
   try {
     result = await createOpenLinkUseCase().execute(linkToken);
   } catch (error) {
-    if (error instanceof OnboardingGatewayError) {
+    if (error instanceof OnboardingRepositoryError) {
       console.error(`[onboarding] ${error.name}: ${error.message}`);
 
       return redirectTo(request, UNAVAILABLE_PATH);

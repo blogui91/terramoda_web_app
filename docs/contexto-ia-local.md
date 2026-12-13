@@ -35,10 +35,10 @@ Autenticación SIEMPRE en el servidor; los tokens van en cookies HttpOnly, nunca
 ```
 Feature auth en src/features/auth/. Capas:
 - domain/: tipos puros (session, role, login-result, mfa-challenge, refresh-result).
-- application/: puertos (auth-gateway, session-store, device-store, token-verifier) y casos de
+- application/: puertos (auth.repository, session.store, device.store, token.verifier) y casos de
   uso (login, verify-mfa, change-password, logout, read-session, resolve-session).
-- infrastructure/: adaptadores. ecomoda/ = HTTP al backend (ecomoda-auth.gateway,
-  jose-token.verifier, single-flight-auth.gateway); cookies/ = cookie-session.store;
+- infrastructure/: adaptadores. ecomoda/ = HTTP al backend (ecomoda-auth.repository,
+  jose-token.verifier, single-flight-auth.repository); cookies/ = cookie-session.store;
   security/ = firmas HMAC.
 - presentation/: Server Actions (login, verify-mfa, change-password, logout), formularios,
   proxy/auth-proxy.ts.
@@ -65,10 +65,10 @@ Feature onboarding en src/features/onboarding/. Misma estructura por capas que a
 Flujo: el empleado abre un enlace /onboarding/<token> -> captura biométrica con Incode ->
 formulario de datos adicionales -> se crea la cuenta -> /login?notice=onboarding-completed.
 - domain/: link-token, onboarding-session, capture-session, additional-data.
-- application/: puertos (onboarding-gateway, link-token-store, capture-simulator) y casos de
+- application/: puertos (onboarding.repository, link-token.store, capture.simulator) y casos de
   uso (open-link, read-onboarding-state, start-capture, finish-capture, complete-onboarding,
   simulate-capture).
-- infrastructure/: terramoda-core/ (gateway HTTP, mapper, schemas zod), cookies/
+- infrastructure/: terramoda-core/ (repository HTTP, mapper, schemas zod), cookies/
   (cookie-link-token.store).
 - presentation/: handlers de API en /api/onboarding/capture/{session,finish,simulate}
   (comprueban Origin/Sec-Fetch-Site y fallan cerrado), Server Action complete-onboarding,

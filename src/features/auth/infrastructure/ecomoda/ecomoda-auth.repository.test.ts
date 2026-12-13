@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AuthGatewayError } from "../../application/errors/auth-gateway-error";
+import { AuthRepositoryError } from "../../application/errors/auth-repository.error";
 import { after, NOW } from "../../test-support/fakes";
-import { EcomodaAuthGateway } from "./ecomoda-auth.gateway";
+import { EcomodaAuthRepository } from "./ecomoda-auth.repository";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -43,7 +43,7 @@ function lastRequest() {
   };
 }
 
-describe("EcomodaAuthGateway", () => {
+describe("EcomodaAuthRepository", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(NOW);
@@ -65,7 +65,7 @@ describe("EcomodaAuthGateway", () => {
     it("envía las credenciales al endpoint del spoke sin cache y con timeout", async () => {
       fetchMock.mockResolvedValue(reply(401));
 
-      await new EcomodaAuthGateway().login(credentials, "device-1");
+      await new EcomodaAuthRepository().login(credentials, "device-1");
 
       const request = lastRequest();
 
@@ -89,7 +89,7 @@ describe("EcomodaAuthGateway", () => {
     it("usa el app_id del portal de organización para el rol admin", async () => {
       fetchMock.mockResolvedValue(reply(401));
 
-      await new EcomodaAuthGateway().login(
+      await new EcomodaAuthRepository().login(
         { ...credentials, portal: "admin" },
         "device-1",
       );
@@ -102,7 +102,7 @@ describe("EcomodaAuthGateway", () => {
         reply(200, { ...sessionBody, scope: "Admin" }),
       );
 
-      const result = await new EcomodaAuthGateway().login(credentials, "d");
+      const result = await new EcomodaAuthRepository().login(credentials, "d");
 
       expect(result).toEqual({
         kind: "authenticated",
@@ -120,7 +120,7 @@ describe("EcomodaAuthGateway", () => {
         reply(200, { ...sessionBody, must_change_password: true }),
       );
 
-      const result = await new EcomodaAuthGateway().login(credentials, "d");
+      const result = await new EcomodaAuthRepository().login(credentials, "d");
 
       expect(result).toEqual({
         kind: "password-change-required",
@@ -136,7 +136,7 @@ describe("EcomodaAuthGateway", () => {
         reply(202, { mfa_token: "mfa-1", expires_in: 300, requires_mfa: true }),
       );
 
-      const result = await new EcomodaAuthGateway().login(credentials, "d");
+      const result = await new EcomodaAuthRepository().login(credentials, "d");
 
       expect(result).toEqual({
         kind: "mfa-required",
@@ -151,7 +151,7 @@ describe("EcomodaAuthGateway", () => {
       fetchMock.mockResolvedValue(reply(status));
 
       await expect(
-        new EcomodaAuthGateway().login(credentials, "d"),
+        new EcomodaAuthRepository().login(credentials, "d"),
       ).resolves.toEqual(expected);
     });
 
@@ -161,7 +161,7 @@ describe("EcomodaAuthGateway", () => {
       );
 
       await expect(
-        new EcomodaAuthGateway().login(credentials, "d"),
+        new EcomodaAuthRepository().login(credentials, "d"),
       ).resolves.toEqual({ kind: "rate-limited", retryAfterSeconds: 30 });
     });
 
@@ -179,7 +179,7 @@ describe("EcomodaAuthGateway", () => {
       );
 
       await expect(
-        new EcomodaAuthGateway().login(credentials, "d"),
+        new EcomodaAuthRepository().login(credentials, "d"),
       ).resolves.toEqual({
         kind: "rate-limited",
         retryAfterSeconds: undefined,
@@ -188,48 +188,48 @@ describe("EcomodaAuthGateway", () => {
 
     it.each([
       400, 403, 500, 502, 503,
-    ])("lanza AuthGatewayError con el estado inesperado %i", async (status) => {
+    ])("lanza AuthRepositoryError con el estado inesperado %i", async (status) => {
       fetchMock.mockResolvedValue(reply(status));
 
       await expect(
-        new EcomodaAuthGateway().login(credentials, "d"),
+        new EcomodaAuthRepository().login(credentials, "d"),
       ).rejects.toThrow(
-        new AuthGatewayError(
+        new AuthRepositoryError(
           `El servicio de autenticación respondió ${status}`,
         ),
       );
     });
 
-    it("lanza AuthGatewayError si la red falla, conservando la causa", async () => {
+    it("lanza AuthRepositoryError si la red falla, conservando la causa", async () => {
       const cause = new TypeError("fetch failed");
       fetchMock.mockRejectedValue(cause);
 
-      const error = await new EcomodaAuthGateway()
+      const error = await new EcomodaAuthRepository()
         .login(credentials, "d")
         .catch((e: unknown) => e);
 
-      expect(error).toBeInstanceOf(AuthGatewayError);
-      expect((error as AuthGatewayError).cause).toBe(cause);
+      expect(error).toBeInstanceOf(AuthRepositoryError);
+      expect((error as AuthRepositoryError).cause).toBe(cause);
     });
 
-    it("lanza AuthGatewayError si la respuesta 200 no es JSON", async () => {
+    it("lanza AuthRepositoryError si la respuesta 200 no es JSON", async () => {
       fetchMock.mockResolvedValue(new Response("<html>", { status: 200 }));
 
       await expect(
-        new EcomodaAuthGateway().login(credentials, "d"),
-      ).rejects.toBeInstanceOf(AuthGatewayError);
+        new EcomodaAuthRepository().login(credentials, "d"),
+      ).rejects.toBeInstanceOf(AuthRepositoryError);
     });
 
-    it("lanza AuthGatewayError si el cuerpo no cumple el contrato, sin filtrar valores", async () => {
+    it("lanza AuthRepositoryError si el cuerpo no cumple el contrato, sin filtrar valores", async () => {
       fetchMock.mockResolvedValue(
         reply(200, { access_token: "TOKEN-SECRETO", expires_in: 900 }),
       );
 
-      const error = (await new EcomodaAuthGateway()
+      const error = (await new EcomodaAuthRepository()
         .login(credentials, "d")
-        .catch((e: unknown) => e)) as AuthGatewayError;
+        .catch((e: unknown) => e)) as AuthRepositoryError;
 
-      expect(error).toBeInstanceOf(AuthGatewayError);
+      expect(error).toBeInstanceOf(AuthRepositoryError);
       expect(error.message).toContain("refresh_token");
       expect(error.message).toContain("scope");
       expect(error.message).not.toContain("TOKEN-SECRETO");
@@ -242,8 +242,8 @@ describe("EcomodaAuthGateway", () => {
       );
 
       await expect(
-        new EcomodaAuthGateway().login(credentials, "d"),
-      ).rejects.toBeInstanceOf(AuthGatewayError);
+        new EcomodaAuthRepository().login(credentials, "d"),
+      ).rejects.toBeInstanceOf(AuthRepositoryError);
     });
   });
 
@@ -251,7 +251,11 @@ describe("EcomodaAuthGateway", () => {
     it("envía el reto, el código y el dispositivo", async () => {
       fetchMock.mockResolvedValue(reply(401));
 
-      await new EcomodaAuthGateway().verifyMfa("mfa-1", "123456", "device-1");
+      await new EcomodaAuthRepository().verifyMfa(
+        "mfa-1",
+        "123456",
+        "device-1",
+      );
 
       const request = lastRequest();
 
@@ -268,7 +272,7 @@ describe("EcomodaAuthGateway", () => {
     it("200 devuelve la sesión", async () => {
       fetchMock.mockResolvedValue(reply(200, sessionBody));
 
-      const result = await new EcomodaAuthGateway().verifyMfa(
+      const result = await new EcomodaAuthRepository().verifyMfa(
         "m",
         "123456",
         "d",
@@ -282,7 +286,7 @@ describe("EcomodaAuthGateway", () => {
         reply(200, { ...sessionBody, must_change_password: true }),
       );
 
-      const result = await new EcomodaAuthGateway().verifyMfa(
+      const result = await new EcomodaAuthRepository().verifyMfa(
         "m",
         "123456",
         "d",
@@ -295,7 +299,7 @@ describe("EcomodaAuthGateway", () => {
       fetchMock.mockResolvedValue(reply(401));
 
       await expect(
-        new EcomodaAuthGateway().verifyMfa("m", "000000", "d"),
+        new EcomodaAuthRepository().verifyMfa("m", "000000", "d"),
       ).resolves.toEqual({ kind: "invalid-code" });
     });
 
@@ -305,16 +309,16 @@ describe("EcomodaAuthGateway", () => {
       );
 
       await expect(
-        new EcomodaAuthGateway().verifyMfa("m", "000000", "d"),
+        new EcomodaAuthRepository().verifyMfa("m", "000000", "d"),
       ).resolves.toEqual({ kind: "rate-limited", retryAfterSeconds: 7 });
     });
 
-    it("lanza AuthGatewayError con cualquier otro estado", async () => {
+    it("lanza AuthRepositoryError con cualquier otro estado", async () => {
       fetchMock.mockResolvedValue(reply(500));
 
       await expect(
-        new EcomodaAuthGateway().verifyMfa("m", "000000", "d"),
-      ).rejects.toBeInstanceOf(AuthGatewayError);
+        new EcomodaAuthRepository().verifyMfa("m", "000000", "d"),
+      ).rejects.toBeInstanceOf(AuthRepositoryError);
     });
   });
 
@@ -322,7 +326,7 @@ describe("EcomodaAuthGateway", () => {
     it("envía el refresh token y el dispositivo", async () => {
       fetchMock.mockResolvedValue(reply(401));
 
-      await new EcomodaAuthGateway().refresh("refresh-1", "device-1");
+      await new EcomodaAuthRepository().refresh("refresh-1", "device-1");
 
       const request = lastRequest();
 
@@ -340,7 +344,7 @@ describe("EcomodaAuthGateway", () => {
         reply(200, { ...sessionBody, access_token: "access-2" }),
       );
 
-      const result = await new EcomodaAuthGateway().refresh("r", "d");
+      const result = await new EcomodaAuthRepository().refresh("r", "d");
 
       expect(result.kind).toBe("refreshed");
       if (result.kind === "refreshed") {
@@ -353,17 +357,17 @@ describe("EcomodaAuthGateway", () => {
         reply(200, { ...sessionBody, must_change_password: true }),
       );
 
-      await expect(new EcomodaAuthGateway().refresh("r", "d")).resolves.toEqual(
-        { kind: "rejected" },
-      );
+      await expect(
+        new EcomodaAuthRepository().refresh("r", "d"),
+      ).resolves.toEqual({ kind: "rejected" });
     });
 
     it("401 es rejected: es la única señal de que el refresh token ya no sirve", async () => {
       fetchMock.mockResolvedValue(reply(401));
 
-      await expect(new EcomodaAuthGateway().refresh("r", "d")).resolves.toEqual(
-        { kind: "rejected" },
-      );
+      await expect(
+        new EcomodaAuthRepository().refresh("r", "d"),
+      ).resolves.toEqual({ kind: "rejected" });
     });
 
     it.each([
@@ -372,8 +376,8 @@ describe("EcomodaAuthGateway", () => {
       fetchMock.mockResolvedValue(reply(status));
 
       await expect(
-        new EcomodaAuthGateway().refresh("r", "d"),
-      ).rejects.toBeInstanceOf(AuthGatewayError);
+        new EcomodaAuthRepository().refresh("r", "d"),
+      ).rejects.toBeInstanceOf(AuthRepositoryError);
     });
   });
 
@@ -381,7 +385,7 @@ describe("EcomodaAuthGateway", () => {
     it("autentica con Bearer y envía ambas contraseñas", async () => {
       fetchMock.mockResolvedValue(reply(200));
 
-      await new EcomodaAuthGateway().changePassword(
+      await new EcomodaAuthRepository().changePassword(
         "restricted-1",
         "vieja",
         "nueva",
@@ -407,7 +411,7 @@ describe("EcomodaAuthGateway", () => {
       fetchMock.mockResolvedValue(reply(status));
 
       await expect(
-        new EcomodaAuthGateway().changePassword("t", "a", "b"),
+        new EcomodaAuthRepository().changePassword("t", "a", "b"),
       ).resolves.toEqual(expected);
     });
 
@@ -417,18 +421,18 @@ describe("EcomodaAuthGateway", () => {
       );
 
       await expect(
-        new EcomodaAuthGateway().changePassword("t", "a", "b"),
+        new EcomodaAuthRepository().changePassword("t", "a", "b"),
       ).resolves.toEqual({ kind: "rate-limited", retryAfterSeconds: 11 });
     });
 
-    it("lanza AuthGatewayError con cualquier otro estado sin incluir las contraseñas", async () => {
+    it("lanza AuthRepositoryError con cualquier otro estado sin incluir las contraseñas", async () => {
       fetchMock.mockResolvedValue(reply(500));
 
-      const error = (await new EcomodaAuthGateway()
+      const error = (await new EcomodaAuthRepository()
         .changePassword("t", "CLAVE-VIEJA", "CLAVE-NUEVA")
-        .catch((e: unknown) => e)) as AuthGatewayError;
+        .catch((e: unknown) => e)) as AuthRepositoryError;
 
-      expect(error).toBeInstanceOf(AuthGatewayError);
+      expect(error).toBeInstanceOf(AuthRepositoryError);
       expect(error.message).not.toContain("CLAVE-VIEJA");
       expect(error.message).not.toContain("CLAVE-NUEVA");
     });
@@ -438,7 +442,7 @@ describe("EcomodaAuthGateway", () => {
     it("envía el refresh token como refreshToken", async () => {
       fetchMock.mockResolvedValue(reply(204));
 
-      await new EcomodaAuthGateway().logout("refresh-1");
+      await new EcomodaAuthRepository().logout("refresh-1");
 
       const request = lastRequest();
 
@@ -448,12 +452,12 @@ describe("EcomodaAuthGateway", () => {
       expect(request.body).toEqual({ refreshToken: "refresh-1" });
     });
 
-    it("lanza AuthGatewayError si Ecomoda no acepta la revocación", async () => {
+    it("lanza AuthRepositoryError si Ecomoda no acepta la revocación", async () => {
       fetchMock.mockResolvedValue(reply(500));
 
       await expect(
-        new EcomodaAuthGateway().logout("refresh-1"),
-      ).rejects.toBeInstanceOf(AuthGatewayError);
+        new EcomodaAuthRepository().logout("refresh-1"),
+      ).rejects.toBeInstanceOf(AuthRepositoryError);
     });
   });
 });

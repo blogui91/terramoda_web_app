@@ -1,11 +1,11 @@
 import { buildHandoffLink } from "../../domain/handoff-link";
 import type { StartCaptureOutcome } from "../dto/capture-outcomes";
-import type { LinkTokenStore } from "../ports/link-token-store";
-import type { OnboardingGateway } from "../ports/onboarding-gateway";
+import type { LinkTokenStore } from "../ports/link-token.store";
+import type { OnboardingRepository } from "../ports/onboarding.repository";
 
 export class StartCaptureUseCase {
   constructor(
-    private readonly gateway: OnboardingGateway,
+    private readonly repository: OnboardingRepository,
     private readonly links: LinkTokenStore,
     private readonly appOrigin: string,
   ) {}
@@ -21,6 +21,6 @@ export class StartCaptureUseCase {
 
     if (redirectUrl === null) return { kind: "no-link" };
 
-    return this.gateway.startCapture(linkToken, redirectUrl);
+    return this.repository.startCapture(linkToken, redirectUrl);
   }
 }

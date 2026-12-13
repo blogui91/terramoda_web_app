@@ -1,10 +1,10 @@
 import type { ChangePasswordOutcome } from "../dto/change-password-outcome";
-import type { AuthGateway } from "../ports/auth-gateway";
-import type { SessionStore } from "../ports/session-store";
+import type { AuthRepository } from "../ports/auth.repository";
+import type { SessionStore } from "../ports/session.store";
 
 export class ChangePasswordUseCase {
   constructor(
-    private readonly gateway: AuthGateway,
+    private readonly repository: AuthRepository,
     private readonly sessions: SessionStore,
   ) {}
 
@@ -16,7 +16,7 @@ export class ChangePasswordUseCase {
 
     if (!accessToken) return { kind: "no-session" };
 
-    const result = await this.gateway.changePassword(
+    const result = await this.repository.changePassword(
       accessToken,
       currentPassword,
       newPassword,

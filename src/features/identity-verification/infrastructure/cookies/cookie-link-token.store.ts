@@ -1,4 +1,4 @@
-import type { LinkTokenStore } from "../../application/ports/link-token-store";
+import type { LinkTokenStore } from "../../application/ports/link-token.store";
 import { isPlausibleLinkToken } from "../../domain/link-token";
 import type { CookieJar } from "./cookie-jar";
 import {

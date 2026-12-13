@@ -2,7 +2,7 @@ import "server-only";
 
 import type { OnboardingState } from "../../application/dto/onboarding-state";
 import { createReadOnboardingStateUseCase } from "../../composition.server";
-import { errorResponse, gatewayFailure, noStoreJson } from "./responses";
+import { errorResponse, noStoreJson, repositoryFailure } from "./responses";
 import { isSameOrigin } from "./same-origin";
 
 // BFF del polling de la pantalla de escritorio: dice en qué paso va el empleado
@@ -17,7 +17,7 @@ export async function onboardingStateHandler(
   try {
     state = await createReadOnboardingStateUseCase().execute();
   } catch (error) {
-    return gatewayFailure(error);
+    return repositoryFailure(error);
   }
 
   if (state.kind === "valid") {

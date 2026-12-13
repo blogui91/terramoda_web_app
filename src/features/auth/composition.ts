@@ -5,17 +5,17 @@ import { LogoutUseCase } from "./application/use-cases/logout.use-case";
 import { ReadSessionUseCase } from "./application/use-cases/read-session.use-case";
 import { ResolveSessionUseCase } from "./application/use-cases/resolve-session.use-case";
 import { VerifyMfaUseCase } from "./application/use-cases/verify-mfa.use-case";
+import { CookieDeviceStore } from "./infrastructure/cookies/cookie-device.store";
 import type { CookieJar } from "./infrastructure/cookies/cookie-jar";
 import { CookieSessionStore } from "./infrastructure/cookies/cookie-session.store";
-import { CookieDeviceStore } from "./infrastructure/cookies/cookies-device.store";
 import { getNextCookieJar } from "./infrastructure/cookies/next-cookie.jar";
-import { EcomodaAuthGateway } from "./infrastructure/ecomoda/ecomoda-auth.gateway";
+import { EcomodaAuthRepository } from "./infrastructure/ecomoda/ecomoda-auth.repository";
 import { JoseTokenVerifier } from "./infrastructure/ecomoda/jose-token.verifier";
-import { SingleFlightAuthGateway } from "./infrastructure/ecomoda/single-flight-auth.gateway";
+import { SingleFlightAuthRepository } from "./infrastructure/ecomoda/single-flight-auth.repository";
 
 export function createLoginUseCase(): LoginUseCase {
   return new LoginUseCase(
-    new EcomodaAuthGateway(),
+    new EcomodaAuthRepository(),
     new CookieSessionStore(getNextCookieJar),
     new CookieDeviceStore(getNextCookieJar),
   );
@@ -23,7 +23,7 @@ export function createLoginUseCase(): LoginUseCase {
 
 export function createLogoutUseCase(): LogoutUseCase {
   return new LogoutUseCase(
-    new EcomodaAuthGateway(),
+    new EcomodaAuthRepository(),
     new CookieSessionStore(getNextCookieJar),
   );
 }
@@ -38,21 +38,23 @@ export function createReadSessionUseCase(): ReadSessionUseCase {
 export function createResolveSessionUseCase(
   getJar: () => Promise<CookieJar>,
 ): ResolveSessionUseCase {
-  const gateway = new SingleFlightAuthGateway(new EcomodaAuthGateway());
+  const repository = new SingleFlightAuthRepository(
+    new EcomodaAuthRepository(),
+  );
   const sessions = new CookieSessionStore(getJar);
 
   return new ResolveSessionUseCase(
-    gateway,
+    repository,
     sessions,
     new CookieDeviceStore(getJar),
     new JoseTokenVerifier(),
-    new LogoutUseCase(gateway, sessions),
+    new LogoutUseCase(repository, sessions),
   );
 }
 
 export function createVerifyMfaUseCase(): VerifyMfaUseCase {
   return new VerifyMfaUseCase(
-    new EcomodaAuthGateway(),
+    new EcomodaAuthRepository(),
     new CookieSessionStore(getNextCookieJar),
     new CookieDeviceStore(getNextCookieJar),
   );
@@ -60,7 +62,7 @@ export function createVerifyMfaUseCase(): VerifyMfaUseCase {
 
 export function createChangePasswordUseCase(): ChangePasswordUseCase {
   return new ChangePasswordUseCase(
-    new EcomodaAuthGateway(),
+    new EcomodaAuthRepository(),
     new CookieSessionStore(getNextCookieJar),
   );
 }

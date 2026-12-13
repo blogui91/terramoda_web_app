@@ -2,7 +2,7 @@ import "server-only";
 
 import type { StartCaptureOutcome } from "../../application/dto/capture-outcomes";
 import { createStartCaptureUseCase } from "../../composition.server";
-import { errorResponse, gatewayFailure, noStoreJson } from "./responses";
+import { errorResponse, noStoreJson, repositoryFailure } from "./responses";
 import { isSameOrigin } from "./same-origin";
 
 // BFF de la captura: el navegador pide la sesión del SDK y esta ruta la obtiene de
@@ -16,7 +16,7 @@ export async function startCaptureHandler(request: Request): Promise<Response> {
   try {
     outcome = await createStartCaptureUseCase().execute();
   } catch (error) {
-    return gatewayFailure(error);
+    return repositoryFailure(error);
   }
 
   if (outcome.kind === "started") {

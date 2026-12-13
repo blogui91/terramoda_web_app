@@ -1,11 +1,11 @@
 import type { CompleteOnboardingInput } from "../../domain/additional-data";
 import type { CompleteOnboardingOutcome } from "../dto/complete-onboarding-outcome";
-import type { LinkTokenStore } from "../ports/link-token-store";
-import type { OnboardingGateway } from "../ports/onboarding-gateway";
+import type { LinkTokenStore } from "../ports/link-token.store";
+import type { OnboardingRepository } from "../ports/onboarding.repository";
 
 export class CompleteOnboardingUseCase {
   constructor(
-    private readonly gateway: OnboardingGateway,
+    private readonly repository: OnboardingRepository,
     private readonly links: LinkTokenStore,
   ) {}
 
@@ -16,7 +16,7 @@ export class CompleteOnboardingUseCase {
 
     if (!linkToken) return { kind: "no-link" };
 
-    const result = await this.gateway.complete(linkToken, input);
+    const result = await this.repository.complete(linkToken, input);
 
     // La liga ya cumplió su propósito: ya no debe quedar en el navegador.
     if (result.kind === "completed") await this.links.clear();

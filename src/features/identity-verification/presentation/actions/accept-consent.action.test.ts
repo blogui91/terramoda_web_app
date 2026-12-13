@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { OnboardingGatewayError } from "../../application/errors/onboarding-gateway-error";
+import { OnboardingRepositoryError } from "../../application/errors/onboarding-repository.error";
 
 class RedirectSignal extends Error {
   constructor(readonly location: string) {
@@ -91,7 +91,9 @@ describe("acceptConsentAction", () => {
 
   it("devuelve unavailable cuando Core falla, sin redirigir", async () => {
     composition.createAcceptConsentUseCase.mockReturnValue({
-      execute: vi.fn().mockRejectedValue(new OnboardingGatewayError("caído")),
+      execute: vi
+        .fn()
+        .mockRejectedValue(new OnboardingRepositoryError("caído")),
     });
 
     await expect(acceptConsentAction(null, form(true))).resolves.toEqual({

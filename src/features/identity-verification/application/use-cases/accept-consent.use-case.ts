@@ -1,6 +1,6 @@
 import type { AcceptConsentResult } from "../../domain/consent-result";
-import type { LinkTokenStore } from "../ports/link-token-store";
-import type { OnboardingGateway } from "../ports/onboarding-gateway";
+import type { LinkTokenStore } from "../ports/link-token.store";
+import type { OnboardingRepository } from "../ports/onboarding.repository";
 
 export type AcceptConsentOutcome =
   | AcceptConsentResult
@@ -8,7 +8,7 @@ export type AcceptConsentOutcome =
 
 export class AcceptConsentUseCase {
   constructor(
-    private readonly gateway: OnboardingGateway,
+    private readonly repository: OnboardingRepository,
     private readonly links: LinkTokenStore,
   ) {}
 
@@ -17,6 +17,6 @@ export class AcceptConsentUseCase {
 
     if (!linkToken) return { kind: "no-link" };
 
-    return this.gateway.acceptConsent(linkToken);
+    return this.repository.acceptConsent(linkToken);
   }
 }

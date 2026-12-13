@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { LoginOutcome } from "../../application/dto/login-outcome";
-import { AuthGatewayError } from "../../application/errors/auth-gateway-error";
+import { AuthRepositoryError } from "../../application/errors/auth-repository.error";
 import { createLoginUseCase } from "../../composition";
 import { loginInputSchema } from "../schemas/login.schema";
 
@@ -39,7 +39,7 @@ export async function loginAction(
   try {
     outcome = await createLoginUseCase().execute(parsed.data);
   } catch (error) {
-    if (error instanceof AuthGatewayError) {
+    if (error instanceof AuthRepositoryError) {
       console.error(`[auth] ${error.name}: ${error.message}`);
 
       return { kind: "unavailable" };

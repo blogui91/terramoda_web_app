@@ -1,5 +1,5 @@
 import type { OnboardingProgress } from "../dto/onboarding-progress";
-import type { OnboardingProgressSource } from "../ports/onboarding-progress-source";
+import type { OnboardingProgressSource } from "../ports/onboarding-progress.source";
 
 export type WatchEvent =
   // Sigue en la captura: se avisa el estado (p. ej. "error temporal" del teléfono).

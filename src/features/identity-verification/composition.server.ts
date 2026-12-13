@@ -13,24 +13,24 @@ import { isFakeCaptureEnabled } from "./infrastructure/capture/capture-provider.
 import { CookieLinkTokenStore } from "./infrastructure/cookies/cookie-link-token.store";
 import { getNextCookieJar } from "./infrastructure/cookies/next-cookie.jar";
 import { TerramodaCoreCaptureSimulator } from "./infrastructure/terramoda-core/terramoda-core-capture.simulator";
-import { TerramodaCoreOnboardingGateway } from "./infrastructure/terramoda-core/terramoda-core-onboarding.gateway";
+import { TerramodaCoreOnboardingRepository } from "./infrastructure/terramoda-core/terramoda-core-onboarding.repository";
 
 const links = () => new CookieLinkTokenStore(getNextCookieJar);
 
 export function createOpenLinkUseCase(): OpenLinkUseCase {
-  return new OpenLinkUseCase(new TerramodaCoreOnboardingGateway(), links());
+  return new OpenLinkUseCase(new TerramodaCoreOnboardingRepository(), links());
 }
 
 export function createAcceptConsentUseCase(): AcceptConsentUseCase {
   return new AcceptConsentUseCase(
-    new TerramodaCoreOnboardingGateway(),
+    new TerramodaCoreOnboardingRepository(),
     links(),
   );
 }
 
 export function createReadOnboardingStateUseCase(): ReadOnboardingStateUseCase {
   return new ReadOnboardingStateUseCase(
-    new TerramodaCoreOnboardingGateway(),
+    new TerramodaCoreOnboardingRepository(),
     links(),
   );
 }
@@ -41,7 +41,7 @@ export function createGetHandoffLinkUseCase(): GetHandoffLinkUseCase {
 
 export function createStartCaptureUseCase(): StartCaptureUseCase {
   return new StartCaptureUseCase(
-    new TerramodaCoreOnboardingGateway(),
+    new TerramodaCoreOnboardingRepository(),
     links(),
     getAppOrigin(),
   );
@@ -49,14 +49,14 @@ export function createStartCaptureUseCase(): StartCaptureUseCase {
 
 export function createFinishCaptureUseCase(): FinishCaptureUseCase {
   return new FinishCaptureUseCase(
-    new TerramodaCoreOnboardingGateway(),
+    new TerramodaCoreOnboardingRepository(),
     links(),
   );
 }
 
 export function createCompleteOnboardingUseCase(): CompleteOnboardingUseCase {
   return new CompleteOnboardingUseCase(
-    new TerramodaCoreOnboardingGateway(),
+    new TerramodaCoreOnboardingRepository(),
     links(),
   );
 }

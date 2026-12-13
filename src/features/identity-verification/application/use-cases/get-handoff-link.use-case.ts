@@ -1,6 +1,6 @@
 import { buildHandoffLink } from "../../domain/handoff-link";
 import type { HandoffLinkOutcome } from "../dto/handoff-link-outcome";
-import type { LinkTokenStore } from "../ports/link-token-store";
+import type { LinkTokenStore } from "../ports/link-token.store";
 
 // Entrega la liga del empleado para mostrarla como QR en escritorio. El origen
 // viene de configuración (nunca del navegador) para que nadie pueda hacer que

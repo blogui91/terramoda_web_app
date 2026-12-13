@@ -1,7 +1,7 @@
 import type { AuthenticatedUser } from "../../domain/authenticated-user";
 import { checkActivity } from "../../domain/session-activity";
-import type { SessionStore } from "../ports/session-store";
-import type { TokenVerifier } from "../ports/token-verifier";
+import type { SessionStore } from "../ports/session.store";
+import type { TokenVerifier } from "../ports/token.verifier";
 
 export class ReadSessionUseCase {
   constructor(

@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { OnboardingGatewayError } from "../../application/errors/onboarding-gateway-error";
+import { OnboardingRepositoryError } from "../../application/errors/onboarding-repository.error";
 import { createCompleteOnboardingUseCase } from "../../composition.server";
 import type {
   CompleteOnboardingInput,
@@ -114,7 +114,7 @@ export async function completeOnboardingAction(
   try {
     outcome = await createCompleteOnboardingUseCase().execute(input);
   } catch (error) {
-    if (error instanceof OnboardingGatewayError) {
+    if (error instanceof OnboardingRepositoryError) {
       console.error(`[onboarding] ${error.name}: ${error.message}`);
 
       return { kind: "unavailable", values };

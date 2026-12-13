@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { FinishCaptureOutcome } from "../../application/dto/capture-outcomes";
 import { createSimulateCaptureUseCase } from "../../composition.server";
 import { isFakeCaptureEnabled } from "../../infrastructure/capture/capture-provider.config";
-import { errorResponse, gatewayFailure, noStoreJson } from "./responses";
+import { errorResponse, noStoreJson, repositoryFailure } from "./responses";
 import { isSameOrigin } from "./same-origin";
 
 const bodySchema = z.object({
@@ -29,7 +29,7 @@ export async function simulateCaptureHandler(
   try {
     outcome = await createSimulateCaptureUseCase().execute(body.data.result);
   } catch (error) {
-    return gatewayFailure(error);
+    return repositoryFailure(error);
   }
 
   if (outcome.kind === "finished") {

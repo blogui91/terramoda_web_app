@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { z } from "zod";
-import { OnboardingGatewayError } from "../../application/errors/onboarding-gateway-error";
+import { OnboardingRepositoryError } from "../../application/errors/onboarding-repository.error";
 import { getTerramodaCoreConfig } from "./terramoda-core.config";
 import { problemBodySchema } from "./terramoda-core.schemas";
 
@@ -33,7 +33,7 @@ async function request(path: string, init: RequestInit): Promise<Response> {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (error) {
-    throw new OnboardingGatewayError(
+    throw new OnboardingRepositoryError(
       "No fue posible contactar el servicio de onboarding",
       { cause: error },
     );
@@ -44,7 +44,7 @@ export async function readJson(response: Response): Promise<unknown> {
   try {
     return await response.json();
   } catch (error) {
-    throw new OnboardingGatewayError(
+    throw new OnboardingRepositoryError(
       "El servicio de onboarding devolvió una respuesta que no es JSON",
       { cause: error },
     );
@@ -64,18 +64,18 @@ export async function readProblem(
   }
 }
 
-export function unexpectedStatus(status: number): OnboardingGatewayError {
-  return new OnboardingGatewayError(
+export function unexpectedStatus(status: number): OnboardingRepositoryError {
+  return new OnboardingRepositoryError(
     `El servicio de onboarding respondió ${status}`,
   );
 }
 
-export function invalidBody(error: z.ZodError): OnboardingGatewayError {
+export function invalidBody(error: z.ZodError): OnboardingRepositoryError {
   const fields = error.issues
     .map((issue) => issue.path.join(".") || "(raíz)")
     .join(", ");
 
-  return new OnboardingGatewayError(
+  return new OnboardingRepositoryError(
     `Respuesta inesperada del servicio de onboarding. Campos inválidos: ${fields}`,
   );
 }

@@ -8,11 +8,11 @@ import type {
   SessionEndReason,
   SessionResolution,
 } from "../dto/session-resolution";
-import { AuthGatewayError } from "../errors/auth-gateway-error";
-import type { AuthGateway } from "../ports/auth-gateway";
-import type { DeviceStore } from "../ports/device-store";
-import type { SessionStore } from "../ports/session-store";
-import type { TokenVerification, TokenVerifier } from "../ports/token-verifier";
+import { AuthRepositoryError } from "../errors/auth-repository.error";
+import type { AuthRepository } from "../ports/auth.repository";
+import type { DeviceStore } from "../ports/device.store";
+import type { SessionStore } from "../ports/session.store";
+import type { TokenVerification, TokenVerifier } from "../ports/token.verifier";
 import type { LogoutUseCase } from "./logout.use-case";
 
 const REFRESH_MARGIN_MS = 60_000;
@@ -24,7 +24,7 @@ type Options = {
 
 export class ResolveSessionUseCase {
   constructor(
-    private readonly gateway: AuthGateway,
+    private readonly repository: AuthRepository,
     private readonly sessions: SessionStore,
     private readonly devices: DeviceStore,
     private readonly verifier: TokenVerifier,
@@ -87,9 +87,9 @@ export class ResolveSessionUseCase {
 
     try {
       const deviceId = await this.devices.getOrCreateDeviceId();
-      result = await this.gateway.refresh(refreshToken, deviceId);
+      result = await this.repository.refresh(refreshToken, deviceId);
     } catch (error) {
-      if (!(error instanceof AuthGatewayError)) throw error;
+      if (!(error instanceof AuthRepositoryError)) throw error;
 
       console.error(`[auth] ${error.name}: ${error.message}`);
 

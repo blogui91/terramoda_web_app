@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import type { MfaOutcome } from "../../application/dto/mfa-outcome";
-import { AuthGatewayError } from "../../application/errors/auth-gateway-error";
+import { AuthRepositoryError } from "../../application/errors/auth-repository.error";
 import { createVerifyMfaUseCase } from "../../composition";
 import { mfaInputSchema } from "../schemas/mfa.schema";
 
@@ -24,7 +24,7 @@ export async function verifyMfaAction(
   try {
     outcome = await createVerifyMfaUseCase().execute(parsed.data.code);
   } catch (error) {
-    if (error instanceof AuthGatewayError) {
+    if (error instanceof AuthRepositoryError) {
       console.error(`[auth] ${error.name}: ${error.message}`);
 
       return { kind: "unavailable" };
