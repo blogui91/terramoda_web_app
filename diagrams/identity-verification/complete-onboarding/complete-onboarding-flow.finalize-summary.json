@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\.archify\\sequence-identity-verification-20261213-231500\\complete-onboarding.sequence.json",
+    "sha256": "837142da7b8315d63f5b93a79adbfbd8c57c4eb8ae55a910696cd958895e07d6",
+    "bytes": 10558
+  },
+  "artifact": {
+    "path": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\diagrams\\identity-verification\\complete-onboarding\\complete-onboarding-flow.html",
+    "sha256": "82630bf3c1019b31a818a0c55c024c86e18c1d732e5442b715c82a503633302b",
+    "bytes": 953387
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\diagrams\\identity-verification\\complete-onboarding\\complete-onboarding-flow.finalize.json",
+    "summaryReceipt": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\diagrams\\identity-verification\\complete-onboarding\\complete-onboarding-flow.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\diagrams\\identity-verification\\complete-onboarding\\complete-onboarding-flow.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "4d5953e7f73cd1cac6991ca0b59b7966bc2d13c5",
+    "count": 11
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-14T04:56:00.669Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 6685,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

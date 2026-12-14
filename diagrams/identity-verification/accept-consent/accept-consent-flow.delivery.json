@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "11649d99-609a-4fee-a500-50e117b92818",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\.archify\\sequence-accept-consent-20261213-225445\\candidate.json",
+  "output": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\diagrams\\identity-verification\\accept-consent\\accept-consent-flow.html",
+  "specification": {
+    "sha256": "aa977c796d09667d87411172a097432e836ac119446fe2dd5c7bd02d81357ff3",
+    "bytes": 11838
+  },
+  "artifact": {
+    "sha256": "81f0e1befdd6cbc9452260cdaad964032ae632197b7f4f428143035704a9c264",
+    "bytes": 954672
+  }
+}

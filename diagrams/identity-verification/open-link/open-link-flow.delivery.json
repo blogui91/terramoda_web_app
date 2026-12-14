@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "96ba9c5e-8501-4077-ad6b-966e37031c88",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\.archify\\sequence-identity-verification-20261213-231500\\open-link.sequence.json",
+  "output": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\diagrams\\identity-verification\\open-link\\open-link-flow.html",
+  "specification": {
+    "sha256": "a3e32043d786c9dd8cfe308ef29a9601cf60a90888947a5307aa9ab20d648917",
+    "bytes": 8504
+  },
+  "artifact": {
+    "sha256": "8e96ed076a742142f6c94f018b8f0e4cb1a39490722244acd9f53e2a8a550c81",
+    "bytes": 946105
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\.archify\\sequence-identity-verification-20261213-231500\\open-link.sequence.json",
+    "sha256": "a3e32043d786c9dd8cfe308ef29a9601cf60a90888947a5307aa9ab20d648917",
+    "bytes": 8504
+  },
+  "artifact": {
+    "path": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\diagrams\\identity-verification\\open-link\\open-link-flow.html",
+    "sha256": "8e96ed076a742142f6c94f018b8f0e4cb1a39490722244acd9f53e2a8a550c81",
+    "bytes": 946105
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\diagrams\\identity-verification\\open-link\\open-link-flow.finalize.json",
+    "summaryReceipt": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\diagrams\\identity-verification\\open-link\\open-link-flow.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\diagrams\\identity-verification\\open-link\\open-link-flow.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "4d5953e7f73cd1cac6991ca0b59b7966bc2d13c5",
+    "count": 11
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-14T04:56:00.669Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 6099,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

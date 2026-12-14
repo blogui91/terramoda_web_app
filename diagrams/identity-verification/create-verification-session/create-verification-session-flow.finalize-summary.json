@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\.archify\\sequence-identity-verification-20261213-231500\\create-verification-session.sequence.json",
+    "sha256": "159a76d1d2625617ee4e540f7db3ad47ba86d4d2fdb4b1634482cf0ff711998e",
+    "bytes": 8587
+  },
+  "artifact": {
+    "path": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\diagrams\\identity-verification\\create-verification-session\\create-verification-session-flow.html",
+    "sha256": "9acf5d047eb1fcd2c579a329b083cadcc271b0f45097931b793f65c94d5b61b3",
+    "bytes": 947560
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\diagrams\\identity-verification\\create-verification-session\\create-verification-session-flow.finalize.json",
+    "summaryReceipt": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\diagrams\\identity-verification\\create-verification-session\\create-verification-session-flow.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\diagrams\\identity-verification\\create-verification-session\\create-verification-session-flow.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "4d5953e7f73cd1cac6991ca0b59b7966bc2d13c5",
+    "count": 9
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-14T04:56:00.669Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 6892,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

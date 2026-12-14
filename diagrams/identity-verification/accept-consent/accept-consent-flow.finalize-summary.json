@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\.archify\\sequence-accept-consent-20261213-225445\\candidate.json",
+    "sha256": "aa977c796d09667d87411172a097432e836ac119446fe2dd5c7bd02d81357ff3",
+    "bytes": 11838
+  },
+  "artifact": {
+    "path": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\diagrams\\identity-verification\\accept-consent\\accept-consent-flow.html",
+    "sha256": "81f0e1befdd6cbc9452260cdaad964032ae632197b7f4f428143035704a9c264",
+    "bytes": 954672
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\diagrams\\identity-verification\\accept-consent\\accept-consent-flow.finalize.json",
+    "summaryReceipt": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\diagrams\\identity-verification\\accept-consent\\accept-consent-flow.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\diagrams\\identity-verification\\accept-consent\\accept-consent-flow.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "4d5953e7f73cd1cac6991ca0b59b7966bc2d13c5",
+    "count": 14
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-14T04:56:00.669Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 6329,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

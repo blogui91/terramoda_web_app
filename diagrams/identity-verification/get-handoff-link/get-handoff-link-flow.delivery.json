@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "30eb4210-eb72-4caf-a791-c65bc1982e32",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\.archify\\sequence-identity-verification-20261213-231500\\get-handoff-link.sequence.json",
+  "output": "C:\\Users\\cesar\\Herd\\demos\\ecomoda\\terramoda_web_app\\diagrams\\identity-verification\\get-handoff-link\\get-handoff-link-flow.html",
+  "specification": {
+    "sha256": "db8f818a734d74127fbd802985c156bcf65ee8ed9e71f7945378fb5a616836ea",
+    "bytes": 7533
+  },
+  "artifact": {
+    "sha256": "1a0b5b01e0483e26b815b9dbbee2892aff23fc1872ee1949a3d1cb9014f3b5f1",
+    "bytes": 943244
+  }
+}
