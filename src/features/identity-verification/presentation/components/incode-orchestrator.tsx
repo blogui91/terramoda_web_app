@@ -122,19 +122,25 @@ export function IncodeOrchestrator({
       }
       const apiURL = incodeConfig.apiURL;
 
-      if (setupRef.current?.token !== token) {
-        // setup() de @incodetech/web = setup de core + activar sesión + idioma.
-        const promise = import("@incodetech/web").then(({ setup }) =>
-          setup({
-            apiURL,
-            token,
-            i18n: { lang: incodeConfig.language },
-            flow: false,
-          }),
-        );
-        setupRef.current = { token, promise };
-      }
-      await setupRef.current.promise;
+      const previous = setupRef.current;
+      const activation =
+        previous && previous.token === token
+          ? previous
+          : {
+              token,
+              // setup() de @incodetech/web = setup de core + activar sesión + idioma.
+              promise: import("@incodetech/web").then(({ setup }) =>
+                setup({
+                  apiURL,
+                  token,
+                  i18n: { lang: incodeConfig.language },
+                  flow: false,
+                }),
+              ),
+            };
+
+      setupRef.current = activation;
+      await activation.promise;
 
       const { createOrchestratedFlowManager, getFlow } = await import(
         "@incodetech/core/flow"

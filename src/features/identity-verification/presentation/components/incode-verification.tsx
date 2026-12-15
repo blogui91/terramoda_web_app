@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { requestVerificationSession } from "../../composition.client";
 import type { VerificationSession } from "../../domain/entities/verification-session";
@@ -35,14 +35,15 @@ export function IncodeVerification({
   useEffect(() => {
     let cancelled = false;
 
-    if (requestRef.current?.attempt !== attempt) {
-      requestRef.current = {
-        attempt,
-        promise: requestVerificationSession(endpoint),
-      };
-    }
+    const current = requestRef.current;
+    const request =
+      current && current.attempt === attempt
+        ? current
+        : { attempt, promise: requestVerificationSession(endpoint) };
 
-    requestRef.current.promise
+    requestRef.current = request;
+
+    request.promise
       .then((created) => {
         if (!cancelled) setSession(created);
       })
@@ -55,20 +56,19 @@ export function IncodeVerification({
     };
   }, [attempt, endpoint]);
 
-  const onFinishRef = useRef(onFinish);
-  onFinishRef.current = onFinish;
-
-  const registerFinish = useCallback(async () => {
+  // El orquestador ya llama a la versión más reciente de onFinish, así que aquí
+  // basta una función normal: no hace falta una ref ni useCallback.
+  async function registerFinish() {
     if (!session) return;
 
     setFinishError(false);
 
     try {
-      await onFinishRef.current?.(session.interviewId);
+      await onFinish?.(session.interviewId);
     } catch {
       setFinishError(true);
     }
-  }, [session]);
+  }
 
   if (sessionError) {
     return (
