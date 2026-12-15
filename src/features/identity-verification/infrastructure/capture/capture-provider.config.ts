@@ -27,3 +27,12 @@ export function isFakeCaptureEnabled(): boolean {
     process.env.IDENTITY_PROVIDER === "fake"
   );
 }
+
+// Solo desarrollo: si INCODE_SESSION_TOKEN está definido (sesión creada a mano),
+// la captura usa ese token en lugar del que devuelve Core. Core sigue creando la
+// entrevista, así que el interview_id y el `finish` no cambian. Nunca en producción.
+export function getSessionTokenOverride(): string | undefined {
+  if (process.env.NODE_ENV === "production") return undefined;
+
+  return process.env.INCODE_SESSION_TOKEN?.trim() || undefined;
+}

@@ -2,6 +2,7 @@ import "server-only";
 
 import type { StartCaptureOutcome } from "../../application/dto/capture-outcomes";
 import { createStartCaptureUseCase } from "../../composition.server";
+import { getSessionTokenOverride } from "../../infrastructure/capture/capture-provider.config";
 import { errorResponse, noStoreJson, repositoryFailure } from "./responses";
 import { isSameOrigin } from "./same-origin";
 
@@ -21,7 +22,7 @@ export async function startCaptureHandler(request: Request): Promise<Response> {
 
   if (outcome.kind === "started") {
     return noStoreJson({
-      token: outcome.session.sdkToken,
+      token: getSessionTokenOverride() ?? outcome.session.sdkToken,
       interviewId: outcome.session.interviewId,
     });
   }

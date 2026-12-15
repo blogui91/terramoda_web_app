@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getCaptureProvider,
+  getSessionTokenOverride,
   isFakeCaptureEnabled,
 } from "./capture-provider.config";
 
@@ -72,5 +73,28 @@ describe("isFakeCaptureEnabled", () => {
     vi.stubEnv("IDENTITY_PROVIDER", "basura");
 
     expect(isFakeCaptureEnabled()).toBe(false);
+  });
+});
+
+describe("getSessionTokenOverride", () => {
+  it("devuelve el token recortado fuera de producción", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("INCODE_SESSION_TOKEN", "  abc  ");
+
+    expect(getSessionTokenOverride()).toBe("abc");
+  });
+
+  it.each([undefined, "", "   "])("ignora el valor %j", (value) => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("INCODE_SESSION_TOKEN", value);
+
+    expect(getSessionTokenOverride()).toBeUndefined();
+  });
+
+  it("nunca se usa en producción", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("INCODE_SESSION_TOKEN", "abc");
+
+    expect(getSessionTokenOverride()).toBeUndefined();
   });
 });

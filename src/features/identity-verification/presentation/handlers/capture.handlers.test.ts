@@ -72,6 +72,38 @@ describe("startCaptureHandler", () => {
     expect(execute).toHaveBeenCalledWith();
   });
 
+  it("usa INCODE_SESSION_TOKEN fuera de producción y conserva el interview_id de Core", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("INCODE_SESSION_TOKEN", "manual-token");
+    useCase(composition.createStartCaptureUseCase, {
+      kind: "started",
+      session: { sdkToken: "sdk-1", interviewId: "int-1" },
+    });
+
+    const response = await startCaptureHandler(post("session", {}));
+
+    await expect(response.json()).resolves.toEqual({
+      token: "manual-token",
+      interviewId: "int-1",
+    });
+  });
+
+  it("ignora INCODE_SESSION_TOKEN en producción", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("INCODE_SESSION_TOKEN", "manual-token");
+    useCase(composition.createStartCaptureUseCase, {
+      kind: "started",
+      session: { sdkToken: "sdk-1", interviewId: "int-1" },
+    });
+
+    const response = await startCaptureHandler(post("session", {}));
+
+    await expect(response.json()).resolves.toEqual({
+      token: "sdk-1",
+      interviewId: "int-1",
+    });
+  });
+
   it("rechaza con 403 una petición de otro origen sin ejecutar nada", async () => {
     const response = await startCaptureHandler(
       post(
