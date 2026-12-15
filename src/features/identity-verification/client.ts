@@ -6,6 +6,7 @@ export { ConsentScreen } from "./presentation/components/consent-screen";
 export { FakeCapture } from "./presentation/components/fake-capture";
 export { IncodeCapture } from "./presentation/components/incode-capture";
 export { IncodeFlow } from "./presentation/components/incode-flow";
+export { IncodeOrchestrator } from "./presentation/components/incode-orchestrator";
 export type {
   IncodeContextValue,
   IncodeStatus,
