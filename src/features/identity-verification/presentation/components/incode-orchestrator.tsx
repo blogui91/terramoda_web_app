@@ -89,11 +89,15 @@ type FinishedState = Extract<OrchestratedFlowState, { status: "finished" }>;
 interface IncodeOrchestratorProps {
   // Token de la sesión de Incode (el que devuelve /omni/start).
   token: string;
+  // Pide el flujo a Incode en cuanto la sesión está activa, sin pantalla de
+  // bienvenida ni botón "Comenzar" (quien lo monta ya mostró la suya).
+  autoStart?: boolean;
   onFinish?: (finishStatus: FinishedState["finishStatus"]) => void;
 }
 
 export function IncodeOrchestrator({
   token,
+  autoStart = false,
   onFinish,
 }: IncodeOrchestratorProps) {
   const [manager, setManager] = useState<FlowManager | null>(null);
@@ -192,6 +196,12 @@ export function IncodeOrchestrator({
     }
   }, [finishedStatus]);
 
+  const status = state?.status;
+
+  useEffect(() => {
+    if (autoStart && manager && status === "idle") manager.load();
+  }, [autoStart, manager, status]);
+
   if (setupError) {
     return (
       <Screen>
@@ -210,6 +220,15 @@ export function IncodeOrchestrator({
 
   switch (state.status) {
     case "idle":
+      // Con autoStart el efecto de arriba ya está pidiendo el flujo.
+      if (autoStart) {
+        return (
+          <Screen>
+            <p>Preparando verificación…</p>
+          </Screen>
+        );
+      }
+
       // Aquí va tu pantalla de bienvenida. load() pide el flujo a Incode.
       return (
         <Screen>

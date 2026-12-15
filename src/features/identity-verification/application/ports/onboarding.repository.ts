@@ -11,15 +11,9 @@ export interface OnboardingRepository {
   lookupLink(linkToken: string): Promise<LinkLookupResult>;
   // Core guarda la aceptación del aviso de privacidad (idempotente).
   acceptConsent(linkToken: string): Promise<AcceptConsentResult>;
-  // redirectUrl: a dónde regresa al empleado al terminar la captura.
-  startCapture(
-    linkToken: string,
-    redirectUrl: string,
-  ): Promise<StartCaptureResult>;
-  finishCapture(
-    linkToken: string,
-    interviewId: string,
-  ): Promise<FinishCaptureResult>;
+  // Canjea la liga por la sesión del SDK de Incode.
+  startCapture(linkToken: string): Promise<StartCaptureResult>;
+  finishCapture(linkToken: string): Promise<FinishCaptureResult>;
   complete(
     linkToken: string,
     input: CompleteOnboardingInput,

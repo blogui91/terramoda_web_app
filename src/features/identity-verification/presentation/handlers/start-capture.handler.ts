@@ -23,7 +23,7 @@ export async function startCaptureHandler(request: Request): Promise<Response> {
   if (outcome.kind === "started") {
     return noStoreJson({
       token: getSessionTokenOverride() ?? outcome.session.sdkToken,
-      interviewId: outcome.session.interviewId,
+      expiresAt: outcome.session.expiresAt,
     });
   }
 

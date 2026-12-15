@@ -8,7 +8,7 @@ import { BffCaptureRepository } from "./infrastructure/bff/bff-capture.repositor
 import { BffOnboardingProgressSource } from "./infrastructure/bff/bff-onboarding-progress.source";
 import { BffVerificationRepository } from "./infrastructure/bff/bff-verification.repository";
 
-// Pide a una ruta BFF la sesión de Incode (token + interviewId). La API key nunca
+// Pide a una ruta BFF la sesión de Incode (token + vencimiento). La API key nunca
 // sale del servidor.
 export function requestVerificationSession(
   endpoint = "/api/identity-verification/session",
@@ -24,7 +24,7 @@ export function createCaptureServices() {
   const repository: CaptureRepository = new BffCaptureRepository();
 
   return {
-    finish: (interviewId: string) => repository.finishCapture(interviewId),
+    finish: () => repository.finishCapture(),
     fetchHandoffLink: (signal: AbortSignal) =>
       repository.fetchHandoffLink(signal),
     // Solo desarrollo: la ruta responde 404 si el adaptador falso no está habilitado.

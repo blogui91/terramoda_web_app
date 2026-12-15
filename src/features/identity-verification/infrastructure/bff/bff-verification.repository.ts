@@ -6,7 +6,7 @@ import type { VerificationSession } from "../../domain/entities/verification-ses
 
 const sessionResponseSchema = z.object({
   token: z.string().min(1),
-  interviewId: z.string().min(1),
+  expiresAt: z.string().min(1).optional(),
 });
 
 // Pide a nuestra ruta BFF la sesión del SDK de Incode.

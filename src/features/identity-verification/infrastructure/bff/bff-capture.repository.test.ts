@@ -15,19 +15,18 @@ afterEach(() => {
 
 describe("BffCaptureRepository", () => {
   it("termina la captura enviando la solicitud POST correcta", async () => {
-    const body = { interviewId: "123" };
     fetchMock.mockResolvedValue(
-      new Response(JSON.stringify(body), { status: 200 }),
+      new Response(JSON.stringify({}), { status: 200 }),
     );
 
     const repo = new BffCaptureRepository();
-    await repo.finishCapture(body.interviewId);
+    await repo.finishCapture();
 
     const [url, init] = fetchMock.mock.calls[0] ?? [];
     expect(url).toBe("/api/onboarding/capture/finish");
     expect(init?.method).toBe("POST");
     expect(init?.headers).toEqual({ "Content-Type": "application/json" });
-    expect(JSON.parse(init?.body as string)).toEqual(body);
+    expect(JSON.parse(init?.body as string)).toEqual({});
   });
 
   it("simula la captura enviando la solicitud POST correcta", async () => {

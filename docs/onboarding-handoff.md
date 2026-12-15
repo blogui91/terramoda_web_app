@@ -37,8 +37,8 @@ Rutas: `src/app/(public)/onboarding/**` (páginas) y `src/app/api/onboarding/cap
 | Endpoint | Respuestas |
 | --- | --- |
 | `GET onboarding/session/:token` | 200 `{employee.full_name, next_step: capture\|provide_missing_data\|login, verification_status: pending\|approved\|temporary_error\|manual_review}`; 404 desconocida; 410 vencida |
-| `POST biometrics/start-session {token}` | 200 `{interview_id, sdk_session_token}`; 404; 409 ya completada; 410 |
-| `POST biometrics/finish {token, interview_id}` | 200 `{next_step}`; 404; 409 conflicto; 410 |
+| `POST onboarding/redeem {token}` | 200 `{sessionToken, expiresUtc}` (camelCase); 404; 409 ya completada; 410 |
+| `POST biometrics/finish {token}` | 200 `{next_step}`; 404; 409 conflicto; 410 |
 | `POST onboarding/complete {token, email, rfc, curp, blood_type, address{…snake_case}, password}` | 200/201 `{user_id}`; 400 `missing_fields`/`invalid_fields` o `source:"ecomoda-auth"`; 409 con `field` (email/rfc/curp), `next_step:"capture"` o `source:"ecomoda-auth"`; 404; 410; 502 si Ecomoda cae |
 | `POST /__dev/capture` (**fuera** de `/api/v1`, solo simulado) | resultado de captura decidido por webhook |
 

@@ -76,13 +76,9 @@ export class TerramodaCoreOnboardingRepository implements OnboardingRepository {
     }
   }
 
-  async startCapture(
-    linkToken: string,
-    redirectUrl: string,
-  ): Promise<StartCaptureResult> {
-    const response = await postJson(apiPath("biometrics/start-session"), {
+  async startCapture(linkToken: string): Promise<StartCaptureResult> {
+    const response = await postJson(apiPath("onboarding/redeem"), {
       token: linkToken,
-      redirect_url: redirectUrl,
     });
 
     switch (response.status) {
@@ -96,8 +92,8 @@ export class TerramodaCoreOnboardingRepository implements OnboardingRepository {
         return {
           kind: "started",
           session: {
-            sdkToken: parsed.data.sdk_session_token,
-            interviewId: parsed.data.interview_id,
+            sdkToken: parsed.data.sessionToken,
+            expiresAt: parsed.data.expiresUtc,
           },
         };
       }
@@ -112,13 +108,9 @@ export class TerramodaCoreOnboardingRepository implements OnboardingRepository {
     }
   }
 
-  async finishCapture(
-    linkToken: string,
-    interviewId: string,
-  ): Promise<FinishCaptureResult> {
+  async finishCapture(linkToken: string): Promise<FinishCaptureResult> {
     const response = await postJson(apiPath("biometrics/finish"), {
       token: linkToken,
-      interview_id: interviewId,
     });
 
     return toFinishCaptureResult(response);

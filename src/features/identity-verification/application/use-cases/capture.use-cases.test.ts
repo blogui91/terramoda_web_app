@@ -9,53 +9,22 @@ import { FinishCaptureUseCase } from "./finish-capture.use-case";
 import { SimulateCaptureUseCase } from "./simulate-capture.use-case";
 import { StartCaptureUseCase } from "./start-capture.use-case";
 
-const APP_ORIGIN = "https://app.terramoda.co";
-
 describe("StartCaptureUseCase", () => {
   it("devuelve no-link sin llamar a Core cuando no hay cookie", async () => {
     const repository = createRepositoryMock();
     const useCase = new StartCaptureUseCase(
       repository,
       new InMemoryLinkTokenStore(null),
-      APP_ORIGIN,
     );
 
     await expect(useCase.execute()).resolves.toEqual({ kind: "no-link" });
     expect(repository.startCapture).not.toHaveBeenCalled();
-  });
-
-  it("devuelve no-link sin llamar a Core si el token guardado no es plausible", async () => {
-    const repository = createRepositoryMock();
-    const useCase = new StartCaptureUseCase(
-      repository,
-      new InMemoryLinkTokenStore("   "),
-      APP_ORIGIN,
-    );
-
-    await expect(useCase.execute()).resolves.toEqual({ kind: "no-link" });
-    expect(repository.startCapture).not.toHaveBeenCalled();
-  });
-
-  it("manda a Core un redirectUrl armado con el origen configurado", async () => {
-    const repository = createRepositoryMock();
-    repository.startCapture.mockResolvedValue({ kind: "expired" });
-
-    await new StartCaptureUseCase(
-      repository,
-      new InMemoryLinkTokenStore(LINK_TOKEN),
-      APP_ORIGIN,
-    ).execute();
-
-    expect(repository.startCapture).toHaveBeenCalledWith(
-      LINK_TOKEN,
-      `${APP_ORIGIN}/onboarding/${LINK_TOKEN}`,
-    );
   });
 
   it.each([
     {
       kind: "started",
-      session: { sdkToken: "sdk-1", interviewId: "interview-1" },
+      session: { sdkToken: "sdk-1", expiresAt: "2026-12-15T10:00:00Z" },
     },
     { kind: "not-found" },
     { kind: "expired" },
@@ -66,14 +35,10 @@ describe("StartCaptureUseCase", () => {
     const useCase = new StartCaptureUseCase(
       repository,
       new InMemoryLinkTokenStore(LINK_TOKEN),
-      APP_ORIGIN,
     );
 
     await expect(useCase.execute()).resolves.toEqual(result);
-    expect(repository.startCapture).toHaveBeenCalledWith(
-      LINK_TOKEN,
-      expect.any(String),
-    );
+    expect(repository.startCapture).toHaveBeenCalledWith(LINK_TOKEN);
   });
 });
 
@@ -85,7 +50,7 @@ describe("FinishCaptureUseCase", () => {
       new InMemoryLinkTokenStore(null),
     );
 
-    await expect(useCase.execute("interview-1")).resolves.toEqual({
+    await expect(useCase.execute()).resolves.toEqual({
       kind: "no-link",
     });
     expect(repository.finishCapture).not.toHaveBeenCalled();
@@ -96,7 +61,7 @@ describe("FinishCaptureUseCase", () => {
     { kind: "not-found" },
     { kind: "expired" },
     { kind: "conflict" },
-  ] as const)("usa el token de la cookie y el interview, y devuelve %j", async (result) => {
+  ] as const)("usa el token de la cookie y devuelve %j", async (result) => {
     const repository = createRepositoryMock();
     repository.finishCapture.mockResolvedValue(result);
     const useCase = new FinishCaptureUseCase(
@@ -104,11 +69,8 @@ describe("FinishCaptureUseCase", () => {
       new InMemoryLinkTokenStore(LINK_TOKEN),
     );
 
-    await expect(useCase.execute("interview-1")).resolves.toEqual(result);
-    expect(repository.finishCapture).toHaveBeenCalledWith(
-      LINK_TOKEN,
-      "interview-1",
-    );
+    await expect(useCase.execute()).resolves.toEqual(result);
+    expect(repository.finishCapture).toHaveBeenCalledWith(LINK_TOKEN);
   });
 });
 

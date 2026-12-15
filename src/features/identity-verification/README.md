@@ -20,7 +20,7 @@ No usamos `<incode-flow>`. `IncodeOrchestrator` crea el manager del SDK
 (`createOrchestratedFlowManager`) y monta el web component de cada paso. Así controlamos el
 marco (pantallas, orden, qué pasos se muestran) y Incode solo dibuja la captura.
 
-- `IncodeVerification` pide la sesión a una ruta BFF (token + interviewId) y monta el orquestador.
+- `IncodeVerification` muestra la bienvenida y, al pulsar "Comenzar", pide la sesión a una ruta BFF (token + vencimiento; aquí se canjea la liga, que puede ser de un solo uso) y monta el orquestador con `autoStart`.
   La API key de Incode nunca sale del servidor.
 - `IncodeCapture` es `IncodeVerification` apuntando a `/api/onboarding/capture/session`; al terminar
   avisa a Core (`/api/onboarding/capture/finish`) y redirige a `/onboarding`.

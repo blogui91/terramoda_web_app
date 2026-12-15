@@ -1,100 +1,58 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import { requestVerificationSession } from "../../composition.client";
 import type { VerificationSession } from "../../domain/entities/verification-session";
 import { IncodeOrchestrator } from "./incode-orchestrator";
 
 interface IncodeVerificationProps {
-  // Ruta BFF que entrega la sesión de Incode (token + interviewId). El secreto
+  // Ruta BFF que entrega la sesión de Incode (token + vencimiento). El secreto
   // (API key) vive en el servidor; el navegador solo recibe el token de la sesión.
   endpoint?: string;
   // Se llama cuando el SDK avisa que el empleado terminó. NO significa "identidad
   // aprobada": el resultado lo confirma el servidor. Si lanza, se muestra un error
   // y el empleado puede reintentar el registro sin repetir la captura.
-  onFinish?: (interviewId: string) => void | Promise<void>;
+  onFinish?: () => void | Promise<void>;
 }
 
-// Pide la sesión de Incode a nuestro BFF y monta el orquestador con ese token.
+// Muestra la bienvenida y, solo cuando el empleado pulsa "Comenzar", pide la
+// sesión de Incode a nuestro BFF (aquí se canjea la liga: puede ser de un solo
+// uso) y monta el orquestador con ese token.
 export function IncodeVerification({
   endpoint,
   onFinish,
 }: IncodeVerificationProps) {
   const [session, setSession] = useState<VerificationSession | null>(null);
+  const [requesting, setRequesting] = useState(false);
   const [sessionError, setSessionError] = useState(false);
   const [finishError, setFinishError] = useState(false);
-  const [attempt, setAttempt] = useState(0);
 
-  // En desarrollo React monta dos veces: así solo se crea una sesión por intento.
-  const requestRef = useRef<{
-    attempt: number;
-    promise: Promise<VerificationSession>;
-  } | null>(null);
+  // Es un manejador de clic, no un efecto: React no lo ejecuta dos veces, y el
+  // botón queda deshabilitado mientras la petición está en curso.
+  async function startSession() {
+    if (requesting) return;
 
-  useEffect(() => {
-    let cancelled = false;
-
-    const current = requestRef.current;
-    const request =
-      current && current.attempt === attempt
-        ? current
-        : { attempt, promise: requestVerificationSession(endpoint) };
-
-    requestRef.current = request;
-
-    request.promise
-      .then((created) => {
-        if (!cancelled) setSession(created);
-      })
-      .catch(() => {
-        if (!cancelled) setSessionError(true);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [attempt, endpoint]);
-
-  // El orquestador ya llama a la versión más reciente de onFinish, así que aquí
-  // basta una función normal: no hace falta una ref ni useCallback.
-  async function registerFinish() {
-    if (!session) return;
-
-    setFinishError(false);
+    setRequesting(true);
+    setSessionError(false);
 
     try {
-      await onFinish?.(session.interviewId);
+      setSession(await requestVerificationSession(endpoint));
     } catch {
-      setFinishError(true);
+      setSessionError(true);
+    } finally {
+      setRequesting(false);
     }
   }
 
-  if (sessionError) {
-    return (
-      <Message>
-        <p role="alert">No fue posible iniciar la verificación.</p>
-        <button
-          type="button"
-          className="rounded-2xl bg-slate-900 px-6 py-4 text-white"
-          onClick={() => {
-            setSessionError(false);
-            setSession(null);
-            setAttempt((current) => current + 1);
-          }}
-        >
-          Reintentar
-        </button>
-      </Message>
-    );
-  }
+  async function registerFinish() {
+    setFinishError(false);
 
-  if (!session) {
-    return (
-      <Message>
-        <p>Preparando verificación…</p>
-      </Message>
-    );
+    try {
+      await onFinish?.();
+    } catch {
+      setFinishError(true);
+    }
   }
 
   if (finishError) {
@@ -103,22 +61,56 @@ export function IncodeVerification({
         <p role="alert">
           Terminaste la verificación, pero no pudimos registrar el resultado.
         </p>
-        <button
-          type="button"
-          className="rounded-2xl bg-slate-900 px-6 py-4 text-white"
-          onClick={() => void registerFinish()}
-        >
-          Reintentar
-        </button>
+        <Button onClick={() => void registerFinish()}>Reintentar</Button>
       </Message>
     );
   }
 
+  if (session) {
+    return (
+      <IncodeOrchestrator
+        token={session.token}
+        autoStart
+        onFinish={() => void registerFinish()}
+      />
+    );
+  }
+
   return (
-    <IncodeOrchestrator
-      token={session.token}
-      onFinish={() => void registerFinish()}
-    />
+    <Message>
+      <h1 className="text-2xl font-bold">Verifica tu identidad</h1>
+      {sessionError && (
+        <p role="alert">No fue posible iniciar la verificación.</p>
+      )}
+      <Button disabled={requesting} onClick={() => void startSession()}>
+        {requesting
+          ? "Preparando verificación…"
+          : sessionError
+            ? "Reintentar"
+            : "Comenzar"}
+      </Button>
+    </Message>
+  );
+}
+
+function Button({
+  children,
+  disabled,
+  onClick,
+}: {
+  children: React.ReactNode;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="rounded-2xl bg-slate-900 px-6 py-4 text-white disabled:opacity-60"
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {children}
+    </button>
   );
 }
 

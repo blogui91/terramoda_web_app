@@ -11,14 +11,11 @@ import { IncodeVerification } from "./incode-verification";
 export function IncodeCapture() {
   const router = useRouter();
 
-  const handleFinish = useCallback(
-    async (interviewId: string) => {
-      await createCaptureServices().finish(interviewId);
+  const handleFinish = useCallback(async () => {
+    await createCaptureServices().finish();
 
-      router.replace("/onboarding");
-    },
-    [router],
-  );
+    router.replace("/onboarding");
+  }, [router]);
 
   return (
     <IncodeVerification

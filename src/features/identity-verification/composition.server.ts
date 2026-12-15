@@ -43,7 +43,6 @@ export function createStartCaptureUseCase(): StartCaptureUseCase {
   return new StartCaptureUseCase(
     new TerramodaCoreOnboardingRepository(),
     links(),
-    getAppOrigin(),
   );
 }
 

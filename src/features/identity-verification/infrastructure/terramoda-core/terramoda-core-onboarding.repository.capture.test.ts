@@ -6,7 +6,6 @@ import { TerramodaCoreOnboardingRepository } from "./terramoda-core-onboarding.r
 const fetchMock = vi.fn<typeof fetch>();
 const BASE = "http://127.0.0.1:4020";
 const TOKEN = "demo-valid-001";
-const REDIRECT_URL = `https://app.terramoda.co/onboarding/${TOKEN}`;
 
 function reply(status: number, body?: unknown): Response {
   return new Response(body === undefined ? null : JSON.stringify(body), {
@@ -57,25 +56,23 @@ describe("TerramodaCoreOnboardingRepository (captura y alta)", () => {
   describe("startCapture", () => {
     it("hace POST con el token en el cuerpo (no en la URL) y devuelve la sesión del SDK", async () => {
       fetchMock.mockResolvedValue(
-        reply(200, { interview_id: "int-1", sdk_session_token: "sdk-1" }),
+        reply(200, {
+          sessionToken: "sdk-1",
+          expiresUtc: "2026-12-15T10:00:00Z",
+        }),
       );
 
-      await expect(
-        repository.startCapture(TOKEN, REDIRECT_URL),
-      ).resolves.toEqual({
+      await expect(repository.startCapture(TOKEN)).resolves.toEqual({
         kind: "started",
-        session: { sdkToken: "sdk-1", interviewId: "int-1" },
+        session: { sdkToken: "sdk-1", expiresAt: "2026-12-15T10:00:00Z" },
       });
 
       const request = lastRequest();
 
-      expect(request.url).toBe(`${BASE}/api/v1/biometrics/start-session`);
+      expect(request.url).toBe(`${BASE}/api/v1/onboarding/redeem`);
       expect(request.method).toBe("POST");
       expect(request.headers.get("content-type")).toBe("application/json");
-      expect(request.body).toEqual({
-        token: TOKEN,
-        redirect_url: REDIRECT_URL,
-      });
+      expect(request.body).toEqual({ token: TOKEN });
       expect(request.url).not.toContain(TOKEN);
       expect(request.cache).toBe("no-store");
       expect(request.hasTimeout).toBe(true);
@@ -88,9 +85,7 @@ describe("TerramodaCoreOnboardingRepository (captura y alta)", () => {
     ])("traduce el estado %i", async (status, expected) => {
       fetchMock.mockResolvedValue(reply(status));
 
-      await expect(
-        repository.startCapture(TOKEN, REDIRECT_URL),
-      ).resolves.toEqual(expected);
+      await expect(repository.startCapture(TOKEN)).resolves.toEqual(expected);
     });
 
     it.each([
@@ -98,34 +93,37 @@ describe("TerramodaCoreOnboardingRepository (captura y alta)", () => {
     ])("lanza error con el estado %i", async (status) => {
       fetchMock.mockResolvedValue(reply(status));
 
-      const error = await failureOf(
-        repository.startCapture(TOKEN, REDIRECT_URL),
-      );
+      const error = await failureOf(repository.startCapture(TOKEN));
 
       expect(error).toBeInstanceOf(OnboardingRepositoryError);
       expect(error.message).toContain(String(status));
     });
 
     it.each([
-      ["sin interview_id", { sdk_session_token: "sdk-1" }],
-      ["sin sdk_session_token", { interview_id: "int-1" }],
-      ["con interview_id vacío", { interview_id: "", sdk_session_token: "s" }],
+      ["sin sessionToken", { expiresUtc: "2026-12-15T10:00:00Z" }],
+      ["sin expiresUtc", { sessionToken: "sdk-1" }],
+      [
+        "con sessionToken vacío",
+        { sessionToken: "", expiresUtc: "2026-12-15T10:00:00Z" },
+      ],
+      [
+        "en snake_case",
+        { session_token: "sdk-1", expires_utc: "2026-12-15T10:00:00Z" },
+      ],
     ])("lanza error cuando la respuesta viene %s", async (_name, body) => {
       fetchMock.mockResolvedValue(reply(200, body));
 
-      await expect(
-        repository.startCapture(TOKEN, REDIRECT_URL),
-      ).rejects.toBeInstanceOf(OnboardingRepositoryError);
+      await expect(repository.startCapture(TOKEN)).rejects.toBeInstanceOf(
+        OnboardingRepositoryError,
+      );
     });
 
     it("no filtra ni el token de la liga ni el del SDK en los errores", async () => {
       fetchMock.mockResolvedValue(
-        reply(200, { interview_id: "", sdk_session_token: "sdk-secreto" }),
+        reply(200, { sessionToken: "sdk-secreto", expiresUtc: "" }),
       );
 
-      const error = await failureOf(
-        repository.startCapture("liga-secreta", REDIRECT_URL),
-      );
+      const error = await failureOf(repository.startCapture("liga-secreta"));
 
       expect(error.message).not.toContain("liga-secreta");
       expect(error.message).not.toContain("sdk-secreto");
@@ -133,12 +131,12 @@ describe("TerramodaCoreOnboardingRepository (captura y alta)", () => {
   });
 
   describe("finishCapture", () => {
-    it("hace POST con token e interview_id y devuelve el siguiente paso", async () => {
+    it("hace POST con el token y devuelve el siguiente paso", async () => {
       fetchMock.mockResolvedValue(
         reply(200, { next_step: "provide_missing_data" }),
       );
 
-      await expect(repository.finishCapture(TOKEN, "int-1")).resolves.toEqual({
+      await expect(repository.finishCapture(TOKEN)).resolves.toEqual({
         kind: "finished",
         nextStep: "additional-data",
       });
@@ -147,7 +145,7 @@ describe("TerramodaCoreOnboardingRepository (captura y alta)", () => {
 
       expect(request.url).toBe(`${BASE}/api/v1/biometrics/finish`);
       expect(request.method).toBe("POST");
-      expect(request.body).toEqual({ token: TOKEN, interview_id: "int-1" });
+      expect(request.body).toEqual({ token: TOKEN });
     });
 
     it.each([
@@ -157,25 +155,23 @@ describe("TerramodaCoreOnboardingRepository (captura y alta)", () => {
     ])("traduce el estado %i", async (status, expected) => {
       fetchMock.mockResolvedValue(reply(status));
 
-      await expect(repository.finishCapture(TOKEN, "int-1")).resolves.toEqual(
-        expected,
-      );
+      await expect(repository.finishCapture(TOKEN)).resolves.toEqual(expected);
     });
 
     it("lanza error cuando el siguiente paso es desconocido", async () => {
       fetchMock.mockResolvedValue(reply(200, { next_step: "otro" }));
 
-      await expect(
-        repository.finishCapture(TOKEN, "int-1"),
-      ).rejects.toBeInstanceOf(OnboardingRepositoryError);
+      await expect(repository.finishCapture(TOKEN)).rejects.toBeInstanceOf(
+        OnboardingRepositoryError,
+      );
     });
 
     it("lanza error con un estado inesperado", async () => {
       fetchMock.mockResolvedValue(reply(500));
 
-      await expect(
-        repository.finishCapture(TOKEN, "int-1"),
-      ).rejects.toBeInstanceOf(OnboardingRepositoryError);
+      await expect(repository.finishCapture(TOKEN)).rejects.toBeInstanceOf(
+        OnboardingRepositoryError,
+      );
     });
   });
 

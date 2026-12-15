@@ -17,25 +17,21 @@ describe("FinishCaptureUseCase", () => {
   it('si !linkToken → devuelve { kind: "no-link" } y no llama a Core', async () => {
     const { repository, useCase } = setup(null);
 
-    await expect(useCase.execute("any-interview-id")).resolves.toEqual({
+    await expect(useCase.execute()).resolves.toEqual({
       kind: "no-link",
     });
 
     expect(repository.finishCapture).not.toHaveBeenCalled();
   });
 
-  it("camino principal → llama a Core con el linkToken y interviewId y devuelve su resultado", async () => {
+  it("camino principal → llama a Core con el linkToken y devuelve su resultado", async () => {
     const { repository, useCase } = setup();
-    const interviewId = "interview-123";
     const expectedResult = { kind: "finished", nextStep: "login" } as const;
 
     repository.finishCapture.mockResolvedValueOnce(expectedResult);
 
-    await expect(useCase.execute(interviewId)).resolves.toEqual(expectedResult);
+    await expect(useCase.execute()).resolves.toEqual(expectedResult);
 
-    expect(repository.finishCapture).toHaveBeenCalledWith(
-      LINK_TOKEN,
-      interviewId,
-    );
+    expect(repository.finishCapture).toHaveBeenCalledWith(LINK_TOKEN);
   });
 });

@@ -22,6 +22,7 @@ import { finishCaptureHandler } from "./finish-capture.handler";
 import { simulateCaptureHandler } from "./simulate-capture.handler";
 import { startCaptureHandler } from "./start-capture.handler";
 
+const EXPIRES_AT = "2026-12-15T10:00:00Z";
 const URL_BASE = "http://localhost:3000/api/onboarding/capture";
 
 function post(
@@ -58,7 +59,7 @@ describe("startCaptureHandler", () => {
   it("entrega la sesión del SDK con la forma que espera identity-verification", async () => {
     const execute = useCase(composition.createStartCaptureUseCase, {
       kind: "started",
-      session: { sdkToken: "sdk-1", interviewId: "int-1" },
+      session: { sdkToken: "sdk-1", expiresAt: EXPIRES_AT },
     });
 
     const response = await startCaptureHandler(post("session", {}));
@@ -67,24 +68,24 @@ describe("startCaptureHandler", () => {
     expect(response.headers.get("cache-control")).toBe("no-store");
     await expect(response.json()).resolves.toEqual({
       token: "sdk-1",
-      interviewId: "int-1",
+      expiresAt: EXPIRES_AT,
     });
     expect(execute).toHaveBeenCalledWith();
   });
 
-  it("usa INCODE_SESSION_TOKEN fuera de producción y conserva el interview_id de Core", async () => {
+  it("usa INCODE_SESSION_TOKEN fuera de producción y conserva el vencimiento de Core", async () => {
     vi.stubEnv("NODE_ENV", "development");
     vi.stubEnv("INCODE_SESSION_TOKEN", "manual-token");
     useCase(composition.createStartCaptureUseCase, {
       kind: "started",
-      session: { sdkToken: "sdk-1", interviewId: "int-1" },
+      session: { sdkToken: "sdk-1", expiresAt: EXPIRES_AT },
     });
 
     const response = await startCaptureHandler(post("session", {}));
 
     await expect(response.json()).resolves.toEqual({
       token: "manual-token",
-      interviewId: "int-1",
+      expiresAt: EXPIRES_AT,
     });
   });
 
@@ -93,14 +94,14 @@ describe("startCaptureHandler", () => {
     vi.stubEnv("INCODE_SESSION_TOKEN", "manual-token");
     useCase(composition.createStartCaptureUseCase, {
       kind: "started",
-      session: { sdkToken: "sdk-1", interviewId: "int-1" },
+      session: { sdkToken: "sdk-1", expiresAt: EXPIRES_AT },
     });
 
     const response = await startCaptureHandler(post("session", {}));
 
     await expect(response.json()).resolves.toEqual({
       token: "sdk-1",
-      interviewId: "int-1",
+      expiresAt: EXPIRES_AT,
     });
   });
 
@@ -161,28 +162,26 @@ describe("startCaptureHandler", () => {
 });
 
 describe("finishCaptureHandler", () => {
-  it("termina la captura con el interviewId y devuelve el siguiente paso", async () => {
+  it("termina la captura y devuelve el siguiente paso", async () => {
     const execute = useCase(composition.createFinishCaptureUseCase, {
       kind: "finished",
       nextStep: "additional-data",
     });
 
-    const response = await finishCaptureHandler(
-      post("finish", { interviewId: "int-1" }),
-    );
+    const response = await finishCaptureHandler(post("finish", {}));
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
       nextStep: "additional-data",
     });
-    expect(execute).toHaveBeenCalledWith("int-1");
+    expect(execute).toHaveBeenCalledWith();
   });
 
   it("rechaza con 403 un origen distinto sin leer el cuerpo ni ejecutar nada", async () => {
     const response = await finishCaptureHandler(
       post(
         "finish",
-        { interviewId: "int-1" },
+        {},
         { origin: "https://evil.example", host: "localhost:3000" },
       ),
     );
@@ -191,20 +190,16 @@ describe("finishCaptureHandler", () => {
     expect(composition.createFinishCaptureUseCase).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ["no es JSON", "esto no es json"],
-    ["está vacío", ""],
-    ["no es un objeto", "[]"],
-    ["no trae interviewId", {}],
-    ["trae un interviewId vacío", { interviewId: "" }],
-    ["trae un interviewId que no es texto", { interviewId: 5 }],
-    ["trae un interviewId demasiado largo", { interviewId: "a".repeat(129) }],
-  ])("responde 400 cuando el cuerpo %s", async (_name, body) => {
-    const response = await finishCaptureHandler(post("finish", body));
+  it("no necesita cuerpo: el servidor toma el token de la cookie", async () => {
+    const execute = useCase(composition.createFinishCaptureUseCase, {
+      kind: "finished",
+      nextStep: "additional-data",
+    });
 
-    expect(response.status).toBe(400);
-    await expect(response.json()).resolves.toEqual({ error: "invalid-body" });
-    expect(composition.createFinishCaptureUseCase).not.toHaveBeenCalled();
+    const response = await finishCaptureHandler(post("finish", ""));
+
+    expect(response.status).toBe(200);
+    expect(execute).toHaveBeenCalledWith();
   });
 
   it.each([
@@ -215,9 +210,7 @@ describe("finishCaptureHandler", () => {
   ])("traduce %j a %i", async (outcome, status) => {
     useCase(composition.createFinishCaptureUseCase, outcome);
 
-    const response = await finishCaptureHandler(
-      post("finish", { interviewId: "int-1" }),
-    );
+    const response = await finishCaptureHandler(post("finish", {}));
 
     expect(response.status).toBe(status);
   });
@@ -227,9 +220,7 @@ describe("finishCaptureHandler", () => {
       execute: vi.fn().mockRejectedValue(new OnboardingRepositoryError("x")),
     });
 
-    const response = await finishCaptureHandler(
-      post("finish", { interviewId: "int-1" }),
-    );
+    const response = await finishCaptureHandler(post("finish", {}));
 
     expect(response.status).toBe(502);
   });

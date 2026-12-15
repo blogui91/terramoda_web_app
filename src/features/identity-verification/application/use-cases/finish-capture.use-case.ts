@@ -10,11 +10,11 @@ export class FinishCaptureUseCase {
     private readonly links: LinkTokenStore,
   ) {}
 
-  async execute(interviewId: string): Promise<FinishCaptureOutcome> {
+  async execute(): Promise<FinishCaptureOutcome> {
     const linkToken = await this.links.read();
 
     if (!linkToken) return { kind: "no-link" };
 
-    return this.repository.finishCapture(linkToken, interviewId);
+    return this.repository.finishCapture(linkToken);
   }
 }

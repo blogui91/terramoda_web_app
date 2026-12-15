@@ -22,8 +22,8 @@ async function postJson(url: string, body: unknown): Promise<void> {
 
 // Llamadas del navegador a las rutas BFF de la captura (/api/onboarding/*).
 export class BffCaptureRepository implements CaptureRepository {
-  finishCapture(interviewId: string): Promise<void> {
-    return postJson("/api/onboarding/capture/finish", { interviewId });
+  finishCapture(): Promise<void> {
+    return postJson("/api/onboarding/capture/finish", {});
   }
 
   // Solo se pide cuando se va a mostrar el QR.

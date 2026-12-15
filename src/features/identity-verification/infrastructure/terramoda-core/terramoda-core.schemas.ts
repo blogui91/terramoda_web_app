@@ -31,9 +31,10 @@ export const sessionBodySchema = z.object({
   verification_status: coreVerificationStatusSchema,
 });
 
+// Respuesta de POST onboarding/redeem (objeto de .NET en camelCase).
 export const startCaptureBodySchema = z.object({
-  interview_id: z.string().min(1),
-  sdk_session_token: z.string().min(1),
+  sessionToken: z.string().min(1),
+  expiresUtc: z.string().min(1),
 });
 
 export const captureProgressBodySchema = z.object({
