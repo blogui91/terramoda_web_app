@@ -5,7 +5,7 @@ import type {
   LazyModuleRegistry,
   OrchestratedFlowState,
 } from "@incodetech/core/flow";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import "@incodetech/web/themes/light.css";
 import "@incodetech/web/base.css";
@@ -106,9 +106,10 @@ export function IncodeOrchestrator({
     null,
   );
 
-  // Siempre la versión más reciente del callback, sin reiniciar el flujo.
-  const onFinishRef = useRef(onFinish);
-  onFinishRef.current = onFinish;
+  // Siempre la versión más reciente de onFinish, sin reiniciar el flujo.
+  const notifyFinish = useEffectEvent((status: FinishedState["finishStatus"]) =>
+    onFinish?.(status),
+  );
 
   useEffect(() => {
     let disposed = false;
@@ -181,7 +182,7 @@ export function IncodeOrchestrator({
 
   useEffect(() => {
     if (finishedStatus) {
-      onFinishRef.current?.(finishedStatus);
+      notifyFinish(finishedStatus);
     }
   }, [finishedStatus]);
 
@@ -307,8 +308,9 @@ interface ModuleHostProps {
 function ModuleHost({ step, config, onFinish, onError }: ModuleHostProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const callbacks = useRef({ onFinish, onError });
-  callbacks.current = { onFinish, onError };
+  // Siempre las versiones más recientes de los callbacks, sin remontar el paso.
+  const handleFinish = useEffectEvent(onFinish);
+  const handleError = useEffectEvent(onError);
 
   useEffect(() => {
     let disposed = false;
@@ -323,10 +325,10 @@ function ModuleHost({ step, config, onFinish, onError }: ModuleHostProps) {
       element = document.createElement(step.tag) as ModuleElement;
       element.config = config;
       element.onFinish = (output) => {
-        if (!disposed) callbacks.current.onFinish(output);
+        if (!disposed) handleFinish(output);
       };
       element.onError = (message) => {
-        if (!disposed) callbacks.current.onError(message);
+        if (!disposed) handleError(message);
       };
       element.style.display = "block";
       element.style.width = "100%";
@@ -336,7 +338,7 @@ function ModuleHost({ step, config, onFinish, onError }: ModuleHostProps) {
     }
 
     mount().catch(() => {
-      if (!disposed) callbacks.current.onError("Failed to mount Incode module");
+      if (!disposed) handleError("Failed to mount Incode module");
     });
 
     return () => {
