@@ -3,11 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import { createCaptureServices } from "../../composition.client";
-import { IncodeProvider } from "../providers/incode.provider";
-import { VerificationView } from "../views/verification.view";
+import { IncodeVerification } from "./incode-verification";
 
 // Captura REAL con el SDK de Incode. La sesión del SDK se pide a nuestro BFF, que
-// la obtiene de Core con la cookie de la liga.
+// la obtiene de Core con la cookie de la liga. Al terminar se avisa a Core y
+// /onboarding decide el paso siguiente.
 export function IncodeCapture() {
   const router = useRouter();
 
@@ -21,8 +21,9 @@ export function IncodeCapture() {
   );
 
   return (
-    <IncodeProvider endpoint="/api/onboarding/capture/session">
-      <VerificationView onFinish={handleFinish} />
-    </IncodeProvider>
+    <IncodeVerification
+      endpoint="/api/onboarding/capture/session"
+      onFinish={handleFinish}
+    />
   );
 }

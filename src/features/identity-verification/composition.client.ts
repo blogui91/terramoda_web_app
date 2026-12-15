@@ -1,36 +1,22 @@
 import "client-only";
 import type { CaptureRepository } from "./application/ports/capture.repository";
-import { ActivateVerificationSessionUseCase } from "./application/use-cases/activate-verification-session.use-case";
 import { CreateVerificationSessionUseCase } from "./application/use-cases/create-verification-session.use-case";
 import { WatchOnboardingProgressUseCase } from "./application/use-cases/watch-onboarding-progress.use-case";
+import type { VerificationSession } from "./domain/entities/verification-session";
 import type { VerificationStatus } from "./domain/onboarding-session";
 import { BffCaptureRepository } from "./infrastructure/bff/bff-capture.repository";
 import { BffOnboardingProgressSource } from "./infrastructure/bff/bff-onboarding-progress.source";
 import { BffVerificationRepository } from "./infrastructure/bff/bff-verification.repository";
-import { incodeSdk } from "./infrastructure/incode/incode.client";
-import { incodeConfig } from "./infrastructure/incode/incode.config";
 
-export function createVerificationServices(
+// Pide a una ruta BFF la sesión de Incode (token + interviewId). La API key nunca
+// sale del servidor.
+export function requestVerificationSession(
   endpoint = "/api/identity-verification/session",
-) {
-  const createSession = new CreateVerificationSessionUseCase(
+  signal?: AbortSignal,
+): Promise<VerificationSession> {
+  return new CreateVerificationSessionUseCase(
     new BffVerificationRepository(endpoint),
-  );
-  const activateSession = new ActivateVerificationSessionUseCase(incodeSdk);
-  return {
-    initialize: () => incodeSdk.initialize(),
-    createSession: (signal?: AbortSignal) => createSession.execute(signal),
-    activateSession: (token: string) => activateSession.execute(token),
-  };
-}
-
-export type VerificationServices = ReturnType<
-  typeof createVerificationServices
->;
-
-// Idioma con el que se monta el Web Component <incode-flow>.
-export function getIncodeLanguage(): string {
-  return incodeConfig.language;
+  ).execute(signal);
 }
 
 // Llamadas del navegador a las rutas BFF de la captura (/api/onboarding/*).

@@ -7,6 +7,14 @@ import type {
 } from "@incodetech/core/flow";
 import { useEffect, useRef, useState } from "react";
 
+import "@incodetech/web/themes/light.css";
+import "@incodetech/web/base.css";
+import "@incodetech/web/selfie/styles.css";
+import "@incodetech/web/phone/styles.css";
+import "@incodetech/web/email/styles.css";
+import "@incodetech/web/id/styles.css";
+import "@incodetech/web/signature/styles.css";
+
 import { incodeConfig } from "../../infrastructure/incode/incode.config";
 import { arrangeFlowModules } from "../../infrastructure/incode/incode-flow-order";
 
@@ -241,14 +249,11 @@ export function IncodeOrchestrator({
       );
 
     case "finished":
+      // El resultado definitivo lo confirma el backend, no este estado.
       return (
         <Screen>
           <h1 className="text-2xl font-bold">Verificación enviada</h1>
-          <p>Resultado: {state.finishStatus.scoreStatus}</p>
-          <p className="text-sm">
-            El resultado definitivo se confirma en el backend con la sesión, no
-            con este valor.
-          </p>
+          <p>Estamos procesando tu verificación.</p>
         </Screen>
       );
 

@@ -1,4 +1,4 @@
-import { VerificationView } from "@terramoda/features/identity-verification/client";
+import { IncodeVerification } from "@terramoda/features/identity-verification/client";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function VerifyIdentityPage() {
-  return <VerificationView />;
+  return <IncodeVerification />;
 }

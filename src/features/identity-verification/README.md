@@ -1,56 +1,59 @@
 # Identity verification — Incode Web SDK 2
 
-Copia esta carpeta en `src/features/identity-verification`.
+Alta de un empleado contra Terramoda Core, con la captura biométrica de Incode.
 
-Dependencias: `npm install @incodetech/core @incodetech/web zod client-only`.
-Conserva las versiones del SDK que ya validaste en QA.
+## El recorrido
 
-Configura `NEXT_PUBLIC_INCODE_API_URL` con tu URL QA.
-
-En tu layout existente importa los estilos (verifica los exports de tu versión):
-```tsx
-import '@incodetech/web/themes/light.css';
-import '@incodetech/web/base.css';
-import '@incodetech/web/flow/styles.css';
+```
+liga /onboarding/<token>
+  → /onboarding/consent   aviso de privacidad (Core guarda la aceptación)
+  → /onboarding/capture   flujo de Incode (selfie, ID, teléfono, correo, firma)
+  → /onboarding/data      datos adicionales; al enviarlos termina el proceso
 ```
 
-En tu página existente:
-```tsx
-import { IdentityVerification } from '@/features/identity-verification/client';
+Core decide en qué paso va el empleado (`next_step`). Cada pantalla vuelve a preguntárselo
+(`requireOnboardingStep`), así que no se puede saltar un paso escribiendo la URL.
 
-export default function Page() {
-  return <IdentityVerification />;
-}
-```
-Si tu layout ya monta IncodeProvider, utiliza VerificationView directamente en lugar de IdentityVerification.
+## El flujo de Incode (orquestador)
 
-El endpoint predeterminado es POST /api/identity-verification/session.
-Debe devolver { token: string, interviewId: string }. Puedes cambiarlo con la prop endpoint.
-No se incluye ningún Route Handler ni proyecto Next.js. No expongas la API key al navegador.
+No usamos `<incode-flow>`. `IncodeOrchestrator` crea el manager del SDK
+(`createOrchestratedFlowManager`) y monta el web component de cada paso. Así controlamos el
+marco (pantallas, orden, qué pasos se muestran) y Incode solo dibuja la captura.
 
-Capas: domain (entidad), application (puertos y casos de uso), infrastructure (adaptadores),
-presentation (React y Web Component), composition (inyección de dependencias).
-El componente Web Component es un adaptador visual específico de Incode.
+- `IncodeVerification` pide la sesión a una ruta BFF (token + interviewId) y monta el orquestador.
+  La API key de Incode nunca sale del servidor.
+- `IncodeCapture` es `IncodeVerification` apuntando a `/api/onboarding/capture/session`; al terminar
+  avisa a Core (`/api/onboarding/capture/finish`) y redirige a `/onboarding`.
+- `incode-orchestrator.tsx`: `STEPS` dice qué web component y qué máquina de core usa cada paso.
+  Un paso que el flujo traiga y no esté en `STEPS` hace fallar el manager con
+  "No registered module found for X": agrégalo ahí (y su CSS).
+- `infrastructure/incode/incode-flow-order.ts`: `STEP_ORDER` (el orden que mostramos) y
+  `HIDDEN_STEPS` (pasos del flujo que no mostramos, p. ej. `COMBINED_CONSENT`, porque lo cubre
+  nuestra pantalla de consentimiento). El flujo viene del dashboard de Incode; esto lo reacomoda.
+- `onFinish` del SDK no significa identidad aprobada: el servidor confirma el resultado.
 
-Limitaciones: código consolidado de la conversación, no compilado contra tu versión instalada.
-Verifica las firmas y exports del SDK, idioma y estilos. No incluye confirmación del resultado,
-cancelación remota, limpieza oficial del SDK ni reinicio seguro de sesiones.
-onFinish no significa identidad aprobada. El servidor debe confirmar el resultado.
-Usa únicamente QA y datos autorizados; no almacenes tokens ni biometría en logs.
+Página de prueba: `/onboarding/orquestador` (solo fuera de producción) usa el token de una sesión
+creada a mano, en `INCODE_SESSION_TOKEN`.
 
-## Qué incluye (unificada con el antiguo onboarding)
+`/verify-identity` es una página de desarrollo que usa `IncodeVerification` con la ruta
+`/api/identity-verification/session` (solo `NODE_ENV=development`).
 
-Esta carpeta ya contiene dos cosas, separadas por capas y por archivo de entrada:
+## Capas
 
-- Captura con Incode: `IncodeProvider`, `IncodeFlow`, `VerificationView`.
-- Alta de empleado contra Terramoda Core: liga con token en cookie `HttpOnly`,
-  captura (con QR de escritorio y sondeo del avance), formulario de datos adicionales.
+domain (entidades), application (puertos y casos de uso), infrastructure (adaptadores),
+presentation (React), composition (inyección de dependencias).
 
 Entradas:
-- `client.ts`: componentes de React (captura, QR, formulario, SDK).
+- `client.ts`: componentes de React (captura, QR, formulario, orquestador).
 - `server.ts`: handlers de las rutas `/api/onboarding/*` y las guardas de paso.
-- `composition.client.ts`: servicios del navegador (SDK de Incode, llamadas a las rutas BFF de la captura y sondeo del avance).
+- `composition.client.ts`: llamadas del navegador a las rutas BFF (sesión, cierre de captura, sondeo del avance).
 - `composition.server.ts`: casos de uso del servidor (Core, cookies, origen de la app) y si el simulador de captura está habilitado.
 
 Las URLs públicas siguen siendo `/onboarding/<token>`: son el contrato de la liga que llega por correo.
-Variables de entorno: `TERRAMODA_CORE_URL`, `ONBOARDING_APP_URL`, `IDENTITY_PROVIDER` y `NEXT_PUBLIC_INCODE_API_URL` (ver `.env.example`).
+
+## Configuración
+
+Variables (ver `.env.example`): `TERRAMODA_CORE_URL`, `ONBOARDING_APP_URL`, `IDENTITY_PROVIDER`
+(`fake` solo en desarrollo), `NEXT_PUBLIC_INCODE_API_URL`, y para `/verify-identity`
+`INCODE_API_KEY` e `INCODE_CONFIGURATION_ID`. Usa solo QA y datos autorizados; no guardes tokens
+ni biometría en logs.
